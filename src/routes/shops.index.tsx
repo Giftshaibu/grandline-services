@@ -44,7 +44,7 @@ function Shops() {
     <>
       <div className="browse-hero">
         <MarketplaceHero
-          image="workshop"
+          slot="shops-hero"
           title="Find your next automotive shop"
           description="Browse businesses by expertise and location. Services and spare parts, connected through one shop profile."
         />

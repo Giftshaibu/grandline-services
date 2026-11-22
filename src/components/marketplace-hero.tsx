@@ -1,30 +1,25 @@
+import { ManagedSiteImage } from "@grandline/ui/site-images";
+import { apiBaseUrl } from "../lib/config";
 export function MarketplaceHero({
   title,
   description,
-  image = "road",
+  slot = "home-hero",
   children,
 }: {
   title: string;
   description: string;
-  image?: "road" | "workshop";
+  slot?: string;
   children?: React.ReactNode;
 }) {
-  const src =
-    image === "workshop"
-      ? "/marketplace-workshop.jpg"
-      : "/marketplace-road.jpg";
   return (
     <section className="marketplace-hero">
-      <img src={src} alt="" fetchPriority="high" />
+      <ManagedSiteImage baseUrl={apiBaseUrl} app="services" slot={slot} priority />
       <div className="hero-shade" />
       <div className="wrap market-hero-content">
         <p className="product-label">GRANDLINE · MALAWI</p>
         <h1>{title}</h1>
         <p>{description}</p>
         {children}
-        <span className="editorial-caption">
-          Illustrative photography · not a listing
-        </span>
       </div>
     </section>
   );

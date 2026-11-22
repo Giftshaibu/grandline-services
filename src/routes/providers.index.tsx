@@ -46,7 +46,7 @@ function Providers() {
     <>
       <div className="browse-hero">
         <MarketplaceHero
-          image="workshop"
+          slot="providers-hero"
           title="Find a service provider"
           description="Search expertise and location across Malawi."
         />

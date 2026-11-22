@@ -12,7 +12,7 @@ function Home() {
   return (
     <>
       <MarketplaceHero
-        image="workshop"
+        slot="home-hero"
         title="Your vehicle. The right people."
         description="Explore automotive shops, specialist services and spare parts across Malawi."
       >
