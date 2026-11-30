@@ -352,6 +352,13 @@ function StaffQueue({ session }: { session: Session }) {
           >
             Back to providers
           </button>
+          <button
+            className="button secondary"
+            disabled={busy || editing || detail.isFetching}
+            onClick={() => void detail.refetch()}
+          >
+            Refresh provider
+          </button>
           {detail.isPending && <p role="status">Loading provider details…</p>}
           {detail.isError && (
             <div role="alert">
@@ -375,6 +382,11 @@ function StaffQueue({ session }: { session: Session }) {
             <h2>{String(selected.payload["name"] || "Application details")}</h2>
             <p className="staff-reference">{selected.slug ?? selected.id}</p>
             <span className="staff-status">{staffLabel(selected.status)}</span>
+            <p>
+              Publication:{" "}
+              {selected.publication?.published ? "Published" : "Not published"}.
+              Review approval does not confirm payment or availability.
+            </p>
             <details>
               <summary>Manage listing</summary>
               {selected.status !== "approved" && !selected.publication && (
@@ -598,7 +610,9 @@ function StaffQueue({ session }: { session: Session }) {
               {selected.events.map((event, index) => (
                 <p key={index}>
                   {event.action} Â· {event.reason || ""} Â·{" "}
-                  {new Date(event.createdAt).toLocaleString("en-GB", { timeZone: "Africa/Blantyre" })}
+                  {new Date(event.createdAt).toLocaleString("en-GB", {
+                    timeZone: "Africa/Blantyre",
+                  })}
                 </p>
               ))}
             </details>
