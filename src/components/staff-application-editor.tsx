@@ -1,3 +1,5 @@
+import { PhotoUploadProgress } from "@grandline/ui/photo-upload-progress";
+import { imagePolicy, type PhotoProgress } from "@grandline/ui/photo-upload";
 import { useRef, useState } from "react";
 import { z } from "zod";
 import { BusinessApplicationFields } from "./business-application-fields";
@@ -27,6 +29,7 @@ export function StaffApplicationEditor({
   const [publishPhone, setPublishPhone] = useState(initial.publishPhone);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const [photoProgress, setPhotoProgress] = useState<PhotoProgress>();
   const [error, setError] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const slots = useRef(new Map<File, PhotoSlot>());
@@ -52,10 +55,10 @@ export function StaffApplicationEditor({
         files.some(
           (file) =>
             !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-            file.size > 5 * 1024 * 1024,
+            file.size > imagePolicy.originalBytes,
         )
       )
-        throw new Error("Choose JPEG, PNG or WebP photos up to 5 MB.");
+        throw new Error("Choose JPEG, PNG or WebP photos up to 30 MiB.");
       const payload = serviceDraft(draft, publishPhone);
       await saveApplicationPhotos(
         application.id,
@@ -63,6 +66,7 @@ export function StaffApplicationEditor({
         slots.current,
         token,
         base,
+        setPhotoProgress,
       );
       const mediaIds = [
         ...photos,
@@ -97,6 +101,8 @@ export function StaffApplicationEditor({
     }
   }
   return (
+    <>
+    <PhotoUploadProgress progress={photoProgress} />
     <fieldset disabled={busy}>
       <legend>Edit listing</legend>
       <p>
@@ -201,5 +207,6 @@ export function StaffApplicationEditor({
       </button>
       {error && <p role="alert">{error}</p>}
     </fieldset>
+    </>
   );
 }

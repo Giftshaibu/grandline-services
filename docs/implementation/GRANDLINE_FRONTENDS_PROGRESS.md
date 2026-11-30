@@ -78,3 +78,8 @@ Rollback: set VITE_SERVICES_LIVE=false and restore the previous frontend deploym
 ## Backend roadmap chunk7 — 2026-10-31
 
 Live shop Services/Spare parts/Vehicles tabs use capability-gated public catalogue APIs with real counts, cursor pagination, explicit empty/error/unavailable states and configured Auto Hub detail links.58 unit/component tests, typecheck/lint/build pass. Backend52 integration tests passed with1 separate cleanup skip. External authenticated staging remains gated. Rollback disables inventory capability and restores prior frontend; retain associations/history. Commit recorded in Git history; no push/deploy.
+
+
+## 30 November 2026 - image uploads (not deployed)
+
+Shared UI 0.9.2 and application photo controls implemented locally. See ../IMAGE_PIPELINE_HANDOFF.md and sibling Auto Hub image-upload-results.md. Production release remains separately authorized; preserve unrelated deployment work.
