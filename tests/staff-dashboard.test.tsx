@@ -188,3 +188,9 @@ describe("staff workspace", () => {
     expect(screen.queryByText("Provider applications")).not.toBeInTheDocument();
   });
 });
+
+it("offers Delete listing for approved and published provider records", async () => {
+  request.mockResolvedValue({ items: [{ ...application, status: "approved", publication: { published: true, revision: 1, slug: "fixture", feeExempt: false } }], nextCursor: null });
+  renderStaff(<StaffApplications/>, "/staff?section=providers&status=approved");
+  expect(await screen.findByRole("button", { name: "Delete listing", exact: true })).toBeVisible();
+});
