@@ -47,8 +47,8 @@ export function StaffApplicationEditor({
     setError("");
     const base = `/staff/services/applications/${application.id}`;
     try {
-      const token = await session.getToken();
-      if (!token) throw new Error("Sign in again.");
+      const token = session.getToken;
+      if (!(await token())) throw new Error("Sign in again.");
       if (photos.length + files.length > 8)
         throw new Error("Choose up to eight photos.");
       if (
@@ -102,111 +102,113 @@ export function StaffApplicationEditor({
   }
   return (
     <>
-    <PhotoUploadProgress progress={photoProgress} />
-    <fieldset disabled={busy}>
-      <legend>Edit listing</legend>
-      <p>
-        {application.publication?.published
-          ? "Saving updates the public listing."
-          : "Saving keeps the listing private."}
-      </p>
-      {(application.publication ? [1, 2, 4] : [0, 1, 2, 4]).map((step) => (
-        <BusinessApplicationFields
-          key={step}
-          step={step}
-          draft={draft}
-          update={(key, value) =>
-            setDraft((current) => ({ ...current, [key]: value }))
-          }
-          updateService={(index, key, value) =>
-            setDraft((current) => ({
-              ...current,
-              offerings: current.offerings.map((item, position) =>
-                position === index ? { ...item, [key]: value } : item,
-              ),
-            }))
-          }
-          addService={() =>
-            setDraft((current) => ({
-              ...current,
-              offerings: [
-                ...current.offerings,
-                {
-                  id: crypto.randomUUID(),
-                  category: "",
-                  description: "",
-                  price: "",
-                },
-              ],
-            }))
-          }
-          removeService={(index) =>
-            setDraft((current) => ({
-              ...current,
-              offerings: current.offerings.filter(
-                (_, position) => position !== index,
-              ),
-            }))
-          }
-        />
-      ))}
-      <label>
-        <input
-          type="checkbox"
-          checked={publishPhone}
-          onChange={(event) => setPublishPhone(event.target.checked)}
-        />{" "}
-        Show the contact phone publicly
-      </label>
-      <div>
-        <h4>Listing photos</h4>
-        {application.media
-          .filter((photo) => photo.status === "uploaded")
-          .map((photo) => (
-            <label key={photo.id}>
-              <input
-                type="checkbox"
-                checked={photos.includes(photo.id)}
-                onChange={(event) => {
-                  setPhotos((current) =>
-                    event.target.checked
-                      ? [...current, photo.id]
-                      : current.filter((id) => id !== photo.id),
-                  );
-                }}
-              />
-              {photo.originalFilename}
-            </label>
-          ))}
+      <PhotoUploadProgress progress={photoProgress} />
+      <fieldset disabled={busy}>
+        <legend>Edit listing</legend>
+        <p>
+          {application.publication?.published
+            ? "Saving updates the public listing."
+            : "Saving keeps the listing private."}
+        </p>
+        {(application.publication ? [1, 2, 4] : [0, 1, 2, 4]).map((step) => (
+          <BusinessApplicationFields
+            key={step}
+            step={step}
+            draft={draft}
+            update={(key, value) =>
+              setDraft((current) => ({ ...current, [key]: value }))
+            }
+            updateService={(index, key, value) =>
+              setDraft((current) => ({
+                ...current,
+                offerings: current.offerings.map((item, position) =>
+                  position === index ? { ...item, [key]: value } : item,
+                ),
+              }))
+            }
+            addService={() =>
+              setDraft((current) => ({
+                ...current,
+                offerings: [
+                  ...current.offerings,
+                  {
+                    id: crypto.randomUUID(),
+                    category: "",
+                    description: "",
+                    price: "",
+                  },
+                ],
+              }))
+            }
+            removeService={(index) =>
+              setDraft((current) => ({
+                ...current,
+                offerings: current.offerings.filter(
+                  (_, position) => position !== index,
+                ),
+              }))
+            }
+          />
+        ))}
         <label>
-          Add photos{" "}
           <input
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
+            type="checkbox"
+            checked={publishPhone}
+            onChange={(event) => setPublishPhone(event.target.checked)}
+          />{" "}
+          Show the contact phone publicly
+        </label>
+        <div>
+          <h4>Listing photos</h4>
+          {application.media
+            .filter((photo) => photo.status === "uploaded")
+            .map((photo) => (
+              <label key={photo.id}>
+                <input
+                  type="checkbox"
+                  checked={photos.includes(photo.id)}
+                  onChange={(event) => {
+                    setPhotos((current) =>
+                      event.target.checked
+                        ? [...current, photo.id]
+                        : current.filter((id) => id !== photo.id),
+                    );
+                  }}
+                />
+                {photo.originalFilename}
+              </label>
+            ))}
+          <label>
+            Add photos{" "}
+            <input
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(event) =>
+                setFiles(Array.from(event.target.files ?? []))
+              }
+            />
+          </label>
+        </div>
+        <label>
+          Reason for editing{" "}
+          <textarea
+            required
+            maxLength={500}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
           />
         </label>
-      </div>
-      <label>
-        Reason for editing{" "}
-        <textarea
-          required
-          maxLength={500}
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-        />
-      </label>
-      <button
-        type="button"
-        className="button"
-        disabled={!reason.trim()}
-        onClick={() => void save()}
-      >
-        Save listing changes
-      </button>
-      {error && <p role="alert">{error}</p>}
-    </fieldset>
+        <button
+          type="button"
+          className="button"
+          disabled={!reason.trim()}
+          onClick={() => void save()}
+        >
+          Save listing changes
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </fieldset>
     </>
   );
 }
