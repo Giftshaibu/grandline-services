@@ -1,3 +1,5 @@
+import { HomeCatalogue } from "../components/home-catalogue";
+import { loadHomeCatalogue } from "../lib/home-catalogue";
 import { EcosystemDiscovery } from "../components/ecosystem-navigation";
 import { ListingCallout } from "../components/listing-callout";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -6,8 +8,12 @@ import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon";
 import { MarketplaceHero } from "../components/marketplace-hero";
 import { Search } from "../components/search";
 import { categories } from "../lib/categories";
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+  loader: ({ context }) => loadHomeCatalogue(context.queryClient),
+  component: Home,
+});
 function Home() {
+  const initial = Route.useLoaderData();
   const navigate = useNavigate();
   return (
     <>
@@ -49,6 +55,7 @@ function Home() {
           ))}
         </div>
       </section>
+      <HomeCatalogue initial={initial} />
       <EcosystemDiscovery />
       <section className="wrap help-band">
         <div>
@@ -61,9 +68,8 @@ function Home() {
         <div>
           <h3>Built around your search</h3>
           <p className="muted">
-            Individual sellers can still list spare parts. Shop-owned parts will
-            connect to a shared business profile when the directory becomes
-            available.
+            Individual sellers can list spare parts. Explore shop profiles for
+            automotive services and linked spare parts on Auto Hub.
           </p>
         </div>
         <ListingCallout />

@@ -1,3 +1,4 @@
+import { ShopCard } from "../components/shop-card";
 import { ListingCallout } from "../components/listing-callout";
 import { SampleCatalogue } from "../components/sample-catalogue";
 import { createFileRoute } from "@tanstack/react-router";
@@ -74,18 +75,7 @@ function Shops() {
         {result?.state === "ready" && (
           <div className="cards">
             {items.map((shop) => (
-              <article key={shop.id} className="entry-card">
-                <div className="card-body">
-                  {shop.reviewStatus === "pending" && <p><strong>Pending review</strong></p>}
-                  <h2>
-                    <a href={`/shops/${encodeURIComponent(shop.slug)}`}>
-                      {shop.name}
-                    </a>
-                  </h2>
-                  <p>{shop.location}</p>
-                  <p>{shop.description}</p>
-                </div>
-              </article>
+              <ShopCard key={shop.id} shop={shop} />
             ))}
           </div>
         )}
