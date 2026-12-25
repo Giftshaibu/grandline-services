@@ -1,4 +1,7 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
+test.use({
+  baseURL: `http://127.0.0.1:${process.env.PLAYWRIGHT_APPLICATION_PORT ?? "4401"}`,
+});
 const photo = {
   name: "test-photo.png",
   mimeType: "image/png",
@@ -69,13 +72,16 @@ test("business application validates, edits, previews photos and never submits",
   await page.getByLabel("Contact name", { exact: true }).fill("Test Applicant");
   await page.getByLabel("Contact phone").fill("+2651234567");
   await page.getByLabel("Contact email").fill("bad");
-  await page.getByRole("button", { name: "Review application" }).click();
+  await page.getByRole("button", { name: "Review", exact: true }).click();
   await expect(page.getByLabel("Contact email")).toBeFocused();
   await page.getByLabel("Contact email").fill("applicant@example.test");
-  await page.getByRole("button", { name: "Review application" }).click();
+  await page.getByRole("button", { name: "Review", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Submission unavailable", exact: true }),
-  ).toBeDisabled();
+    page.getByRole("button", { name: "Submit listing", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Save draft", exact: true }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("complementary", { name: "Monthly listing fee guidance" }),
   ).toContainText("20,000");
@@ -85,9 +91,7 @@ test("business application validates, edits, previews photos and never submits",
   await page
     .getByLabel("Business or provider name")
     .fill("Edited Test Workshop");
-  await page
-    .getByRole("button", { name: "Save changes & return to review" })
-    .click();
+  await page.getByRole("button", { name: "Return to review" }).click();
   await expect(
     page.getByText("Edited Test Workshop", { exact: true }),
   ).toBeVisible();
@@ -115,7 +119,9 @@ test("business application validates, edits, previews photos and never submits",
     ),
   ).not.toContain("applicant@example.test");
   expect(writes).toEqual([]);
-  await page.getByRole("button", { name: "Reset draft" }).click();
+  page.once("dialog", (dialog) => void dialog.accept());
+  await expect(page.locator(".draft-controls")).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear form" }).click();
   await expect(page.getByLabel("Business type", { exact: true })).toHaveValue(
     "",
   );

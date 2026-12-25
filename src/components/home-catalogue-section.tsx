@@ -1,4 +1,6 @@
 import { useId, type ReactNode } from "react";
+import { SectionHeading } from "@grandline/ui";
+import { CatalogueGrid } from "@grandline/ui";
 import type { Result } from "../lib/directory";
 export function HomeCatalogueSection({
   title,
@@ -29,12 +31,9 @@ export function HomeCatalogueSection({
     failed || result?.state === "error" || result?.state === "not-found";
   return (
     <section className="wrap section" aria-labelledby={heading}>
-      <div className="section-heading">
-        <h2 id={heading}>{title}</h2>
-        <a href={href} aria-label={"View all " + title.toLowerCase()}>
-          View all →
-        </a>
-      </div>
+      <SectionHeading id={heading} title={title} action={
+        <a href={href} aria-label={"View all " + title.toLowerCase()}>View all</a>
+      } />
       {pending ? (
         <p role="status">Loading listings…</p>
       ) : error || unavailable ? (
@@ -59,7 +58,7 @@ export function HomeCatalogueSection({
           <a href={listHref}>Be the first to list →</a>
         </div>
       ) : (
-        <div className="cards">{children}</div>
+        <CatalogueGrid>{children}</CatalogueGrid>
       )}
     </section>
   );

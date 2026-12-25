@@ -29,24 +29,18 @@ export function BusinessApplicationFields({
 }: Props) {
   if (step === 0)
     return (
-      <>
-        <Field name="type" label="Business type">
-          <select
-            value={draft.type}
-            onChange={(event) => update("type", event.target.value)}
-          >
-            <option value="">Choose a business type</option>
-            <option value="shop">Physical shop or garage</option>
-            <option value="mobile">
-              Independent or mobile service provider
-            </option>
-          </select>
-        </Field>
-        <p className="muted">
-          Use one business identity for all your services. You do not need a
-          physical shop to prepare an application.
-        </p>
-      </>
+      <Field name="type" label="Business type">
+        <select
+          value={draft.type}
+          onChange={(event) => update("type", event.target.value)}
+        >
+          <option value="">Choose a business type</option>
+          <option value="shop">Physical shop or garage</option>
+          <option value="mobile">
+            Independent or mobile service provider
+          </option>
+        </select>
+      </Field>
     );
   if (step === 1)
     return (

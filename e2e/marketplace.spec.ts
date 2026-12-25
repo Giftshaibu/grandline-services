@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 test("marketplace search and responsive menu", async ({ page }, info) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("data-app-ready", "true");
@@ -25,7 +25,7 @@ test("marketplace search and responsive menu", async ({ page }, info) => {
     ),
   ).toBe(true);
 });
-test("shop search and services-parts sections stay unavailable", async ({
+test("shop search persists and unavailable shops omit placeholder sections", async ({
   page,
 }) => {
   await page.goto("/shops?q=garage&location=Mzuzu", {
@@ -39,16 +39,18 @@ test("shop search and services-parts sections stay unavailable", async ({
   await page.goto("/shops/not-real", { waitUntil: "domcontentloaded" });
   await expect(
     page.getByRole("navigation", { name: "Shop sections" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: "Spare parts", exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Enquire" })).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Enquiries unavailable" }),
-  ).toBeDisabled();
-  await expect(
-    page.getByText("Directory coming soon", { exact: true }),
+    page.getByRole("heading", {
+      name: "Listings are temporarily unavailable.",
+      exact: true,
+    }),
   ).toBeVisible();
+  await expect(page.getByRole("form")).toHaveCount(0);
 });
 
 test("marketplace page visual and category navigation", async ({

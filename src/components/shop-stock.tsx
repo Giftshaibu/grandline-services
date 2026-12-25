@@ -61,7 +61,7 @@ function ConnectedStock({ slug, kind }: { slug: string; kind: StockKind }) {
               this shop.
             </p>
           ) : (
-            <div className="cards">
+            <div className="grandline-catalogue-grid">
               {items.map((item) => (
                 <article className="entry-card" key={item.id}>
                   {item.images[0] && (

@@ -3,8 +3,10 @@ import { categories } from "../lib/categories";
 export function Search({
   initial = {},
   onSearch,
+  label = "Find providers",
 }: {
   initial?: DirectorySearch;
+  label?: string;
   onSearch: (search: DirectorySearch) => void;
 }) {
   return (
@@ -48,7 +50,7 @@ export function Search({
         </select>
       </label>
       <button className="button" type="submit">
-        Find providers
+        {label}
       </button>
     </form>
   );

@@ -21,7 +21,7 @@ it("renders only supplied provider facts and a real profile address", () => {
   expect(
     screen.getByRole("heading", { name: "Fixture Workshop" }),
   ).toBeVisible();
-  expect(screen.getByRole("link", { name: "View provider" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "Fixture Workshop" })).toHaveAttribute(
     "href",
     "/providers/fixture-provider",
   );

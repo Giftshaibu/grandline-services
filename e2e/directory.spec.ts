@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 test("public discovery criteria survive reload without fake API requests", async ({
   page,
 }) => {
@@ -25,7 +25,7 @@ test("public discovery criteria survive reload without fake API requests", async
   });
   await expect(page.getByLabel("Service or expertise")).toHaveValue("repair");
   await expect(
-    page.getByText("Directory coming soon", { exact: true }),
+    page.getByText("Listings are temporarily unavailable.", { exact: true }),
   ).toBeVisible();
   expect(requests).toEqual([]);
   expect(runtimeErrors).toEqual([]);
@@ -41,11 +41,9 @@ test("details cannot submit unavailable enquiries", async ({ page }) => {
   await page.goto("/providers/not-a-real-listing", {
     waitUntil: "domcontentloaded",
   });
+  await expect(page.getByRole("button", { name: "Enquire" })).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Enquiries unavailable" }),
-  ).toBeDisabled();
-  await expect(
-    page.getByText("Directory coming soon", { exact: true }),
+    page.getByText("Listings are temporarily unavailable.", { exact: true }),
   ).toBeVisible();
 });
 test("missing routes use the not-found boundary", async ({ page }) => {
@@ -102,11 +100,9 @@ test("known unavailable state renders without client JavaScript", async ({
     waitUntil: "domcontentloaded",
   });
   await expect(
-    page.getByText("Directory coming soon", { exact: true }),
+    page.getByText("Listings are temporarily unavailable.", { exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Enquiries unavailable" }),
-  ).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Enquire" })).toHaveCount(0);
   await page.goto("/providers?q=repair&location=Lilongwe", {
     waitUntil: "domcontentloaded",
   });

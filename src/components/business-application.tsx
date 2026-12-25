@@ -1,4 +1,9 @@
-import { LiveApplicationActions } from "./live-application-actions";
+import {
+  DraftBusinessField,
+  DraftController,
+  DraftPhoneConsent,
+  DraftSavedPhotos,
+} from "./live-application-actions";
 import { liveServices } from "../lib/config";
 import { useRef, useState } from "react";
 import { ApplicationWizard } from "./application-wizard";
@@ -23,13 +28,11 @@ import {
   type ServiceOffering,
 } from "../lib/business-application";
 import { optionalPrice } from "../lib/application-validation";
-import { ecosystem } from "../lib/config";
 export function BusinessApplicationFlow() {
   const [draft, setDraft] = useState(emptyBusinessApplication);
   const photos = useApplicationPhotos();
   const nextService = useRef(2);
   const [resetKey, setResetKey] = useState(0);
-  const hub = ecosystem.find((item) => item.label === "Auto Hub")?.url;
   const update = (
     field: keyof Omit<BusinessApplication, "offerings">,
     value: string,
@@ -46,6 +49,16 @@ export function BusinessApplicationFlow() {
       ),
     }));
   return (
+    <DraftController
+      key={resetKey}
+      enabled={liveServices}
+      draft={draft}
+      files={photos.files}
+      onRestore={(value) => {
+        setDraft(value);
+        photos.setFiles([]);
+      }}
+    >
     <ApplicationWizard
       title="List your business"
       steps={businessSteps}
@@ -56,31 +69,21 @@ export function BusinessApplicationFlow() {
         nextService.current = 2;
         setResetKey((value) => value + 1);
       }}
-      {...(liveServices
-        ? {
-            liveActions: (review: boolean) => (
-              <LiveApplicationActions
-                key={resetKey}
-                draft={draft}
-                files={photos.files}
-                review={review}
-                onRestore={(value) => {
-                  setDraft(value);
-                  photos.setFiles([]);
-                }}
-              />
-            ),
-          }
-        : {})}
+      live={liveServices}
       fees={<ListingFeeGuide rows={businessFeeRows(draft)} />}
       renderStep={(step) =>
         step === 3 ? (
-          <ApplicationPhotos
-            files={photos.files}
-            previews={photos.previews}
-            onChange={photos.setFiles}
-          />
+          <>
+            <DraftSavedPhotos />
+            <ApplicationPhotos
+              files={photos.files}
+              previews={photos.previews}
+              onChange={photos.setFiles}
+            />
+          </>
         ) : (
+          <>
+          {step === 1 && <DraftBusinessField />}
           <BusinessApplicationFields
             step={step}
             draft={draft}
@@ -105,6 +108,8 @@ export function BusinessApplicationFlow() {
               }))
             }
           />
+          {step === 4 && <DraftPhoneConsent />}
+          </>
         )
       }
       renderReview={(edit) => (
@@ -136,15 +141,6 @@ export function BusinessApplicationFlow() {
                 <p>Advertised service price: {optionalPrice(service.price)}</p>
               </div>
             ))}
-            <p>
-              Spare parts are separate listings. Linking them to your approved
-              business profile will require backend support.
-            </p>
-            {hub && (
-              <a href={`${hub}/sell/part`}>
-                Open Auto Hub’s spare-part listing flow ↗
-              </a>
-            )}
           </ReviewSection>
           <ReviewSection title="Photos" step={3} edit={edit}>
             <PhotoGallery previews={photos.previews} />
@@ -161,5 +157,6 @@ export function BusinessApplicationFlow() {
         </>
       )}
     />
+    </DraftController>
   );
 }

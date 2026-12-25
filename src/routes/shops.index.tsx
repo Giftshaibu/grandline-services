@@ -47,11 +47,12 @@ function Shops() {
         <MarketplaceHero
           slot="shops-hero"
           title="Find your next automotive shop"
-          description="Browse businesses by expertise and location. Services and spare parts, connected through one shop profile."
+          description="Browse automotive businesses by service and location."
         />
       </div>
       <section className="wrap section">
         <Search
+          label="Find shops"
           initial={search}
           onSearch={(search) => {
             void navigate({ search });
@@ -61,7 +62,7 @@ function Shops() {
           {Object.values(search).filter(Boolean).join(" · ") || "All shops"} ·{" "}
           <a href="/shops">Clear search</a>
         </p>
-        {!shops.supported && result?.state === "unavailable" ? (
+        {import.meta.env.DEV && !shops.supported && result?.state === "unavailable" ? (
           <SampleCatalogue search={search} />
         ) : (
           <Availability
@@ -73,7 +74,7 @@ function Shops() {
           />
         )}
         {result?.state === "ready" && (
-          <div className="cards">
+          <div className="grandline-catalogue-grid">
             {items.map((shop) => (
               <ShopCard key={shop.id} shop={shop} />
             ))}

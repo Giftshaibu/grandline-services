@@ -3,10 +3,9 @@ import { SampleNotice } from "../components/sample-notice";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { shops } from "../lib/shops";
-import { ecosystem } from "../lib/config";
-import { ShopProfile, ShopParts } from "../components/shop-profile";
+import { ShopProfile } from "../components/shop-profile";
 import { Availability } from "../components/availability";
-import { Enquiry } from "../components/enquiry";
+import { useEnquiry } from "../components/enquiry";
 export const Route = createFileRoute("/shops/$slug")({
   head: ({ params }) =>
     params.slug.startsWith("sample-")
@@ -32,45 +31,50 @@ function ShopDetail() {
   const sample = import.meta.env.DEV && !shops.supported
     ? sampleShops.find((shop) => shop.slug === slug)
     : undefined;
+  const shop = sample ?? (query.data?.state === "ready" ? query.data.data : undefined);
+  const enquiry = useEnquiry(sample ? undefined : shop?.id);
+  const contact = shop && (
+    <>
+      {enquiry.button}
+      {shop.contact.phone && (
+        <a className="button secondary" href={`tel:${shop.contact.phone}`}>
+          Call
+        </a>
+      )}
+      {shop.contact.whatsapp && (
+        <a
+          className="button secondary"
+          href={`https://wa.me/${shop.contact.whatsapp.replace(/\D/g, "")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          WhatsApp
+        </a>
+      )}
+    </>
+  );
+  const hasActions =
+    !!shop &&
+    (enquiry.available || !!shop.contact.phone || !!shop.contact.whatsapp);
   return (
-    <section className="wrap section">
+    <div className="wrap">
       {sample && <SampleNotice />}
       <nav className="breadcrumb" aria-label="Breadcrumb">
         <a href="/">Services</a>
         <span>/</span>
         <a href="/shops">Shops</a>
       </nav>
-      {sample ? (
-        <ShopProfile shop={sample} />
-      ) : query.data?.state === "ready" ? (
-        <ShopProfile shop={query.data.data} />
+      {shop ? (
+        <ShopProfile shop={shop} actions={hasActions ? contact : undefined} />
       ) : (
-        <>
-          <h1 className="directory-title">Shop details</h1>
-          <Availability
-            result={
-              query.isError ? { state: "error", reason: "network" } : query.data
-            }
-            pending={query.isPending}
-          />
-          <nav className="shop-tabs" aria-label="Shop sections">
-            <a href="#shop-services">Services</a>
-            <a href="#shop-parts">Spare parts</a>
-          </nav>
-          <section id="shop-services">
-            <h2>Services</h2>
-            <p>Shop services will appear when the directory is connected.</p>
-          </section>
-          <ShopParts
-            hub={ecosystem.find((item) => item.label === "Auto Hub")?.url}
-          />
-        </>
+        <Availability
+          result={
+            query.isError ? { state: "error", reason: "network" } : query.data
+          }
+          pending={query.isPending}
+        />
       )}
-      <Enquiry
-        {...(query.data?.state === "ready"
-          ? { listingId: query.data.data.id }
-          : {})}
-      />
-    </section>
+      {enquiry.dialog}
+    </div>
   );
 }

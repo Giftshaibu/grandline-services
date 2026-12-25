@@ -64,7 +64,7 @@ function Providers() {
             : "All service categories"}{" "}
           · <a href="/providers">Clear search</a>
         </p>
-        {!directory.supported && result?.state === "unavailable" ? (
+        {import.meta.env.DEV && !directory.supported && result?.state === "unavailable" ? (
           <SampleCatalogue search={search} mode="providers" />
         ) : (
           <Availability
@@ -81,7 +81,7 @@ function Providers() {
         {result?.state === "ready" &&
           (entries.length ? (
             <>
-              <div className="cards">
+              <div className="grandline-catalogue-grid">
                 {entries.map((entry) => (
                   <ProviderCard key={entry.id} entry={entry} />
                 ))}

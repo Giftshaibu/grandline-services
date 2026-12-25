@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 vi.mock("../src/lib/config", () => ({
   liveServices: true,
+  clerkKey: "pk_test",
   apiBaseUrl: "https://api.example.test",
   ecosystem: [],
 }));
@@ -9,13 +10,27 @@ vi.mock("../src/components/auth-session", () => ({
   AuthSession: ({ children }: { children: (session: unknown) => unknown }) =>
     children({ staff: true, getToken: async () => "token" }),
 }));
+vi.mock("@clerk/tanstack-react-start", () => ({
+  useAuth: () => ({
+    isLoaded: true,
+    isSignedIn: true,
+    userId: "user",
+    orgId: null,
+    has: () => false,
+    getToken: async () => "token",
+  }),
+}));
 vi.mock("../src/lib/business-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/lib/business-api")>()),
   businessRequest: vi.fn(),
 }));
 import { businessRequest, ApiError } from "../src/lib/business-api";
 import { BusinessBillingPanel } from "../src/components/business-billing-panel";
-import { LiveApplicationActions } from "../src/components/live-application-actions";
+import {
+  DraftButtons,
+  DraftController,
+  DraftFeedback,
+} from "../src/components/live-application-actions";
 import { renderStaff } from "./staff-test-router";
 import { StaffApplications } from "../src/components/staff-applications";
 const request = vi.mocked(businessRequest);
@@ -145,8 +160,10 @@ describe("business billing and staff controls", () => {
         },
       };
     });
-    renderStaff(<StaffApplications />);
-    fireEvent.click(await screen.findByText("Review provider"));
+    await renderStaff(<StaffApplications />);
+    fireEvent.click(
+      await screen.findByRole("link", { name: /Test workshop/ }),
+    );
     fireEvent.change(
       await screen.findByLabelText("Decision / publication reason"),
       {
@@ -166,7 +183,7 @@ describe("business billing and staff controls", () => {
     await screen.findByText("Staff must verify payment before publication.");
     expect(
       screen.queryByText(
-        "Published after approval and verified-payment checks.",
+        "Published. Review and payment status are tracked separately.",
       ),
     ).not.toBeInTheDocument();
   });
@@ -206,18 +223,21 @@ describe("business billing and staff controls", () => {
       throw new Error("Unexpected request");
     });
     render(
-      <LiveApplicationActions
+      <DraftController
+        enabled
         draft={draft}
         files={[]}
-        review
         onRestore={vi.fn()}
-      />,
+      >
+        <DraftButtons review />
+        <DraftFeedback />
+      </DraftController>,
     );
     await waitFor(() =>
-      expect(screen.getByText("Save draft and photos")).not.toBeDisabled(),
+      expect(screen.getByText("Save draft")).not.toBeDisabled(),
     );
     expect(request).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText("Save draft and photos"));
+    fireEvent.click(screen.getByText("Save draft"));
     await screen.findByText(
       "Draft and selected photos saved privately. Nothing has been published.",
     );
@@ -243,10 +263,10 @@ describe("business billing and staff controls", () => {
     expect(request.mock.calls.some((call) => call[0].endsWith("/submit"))).toBe(
       false,
     );
-    fireEvent.click(screen.getByText("Submit for staff review"));
+    fireEvent.click(screen.getByText("Submit listing"));
     await screen.findByText(
       "Application submitted. Eligible listings are published while staff review them. Payment is tracked separately and does not hide your listing. Check My businesses for your publication and payment status.",
     );
-    expect(screen.getByText("Save draft and photos")).toBeDisabled();
+    expect(screen.getByText("Save draft")).toBeDisabled();
   });
 });

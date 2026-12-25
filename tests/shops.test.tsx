@@ -18,14 +18,9 @@ it("shows supplied services without invented contact or inventory", () => {
       })}
     />,
   );
-  expect(screen.getByRole("heading", { name: "Engine repair" })).toBeVisible();
-  expect(screen.getByRole("link", { name: "Spare parts" })).toHaveAttribute(
-    "href",
-    "#shop-parts",
-  );
-  expect(
-    screen.queryByRole("link", { name: "Call shop" }),
-  ).not.toBeInTheDocument();
+  expect(screen.getByText("Engine repair")).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Services" })).toBeVisible();
+  expect(screen.queryByRole("link", { name: "Call" })).not.toBeInTheDocument();
 });
 it("links all parts rather than a hypothetical shop filter", () => {
   render(<ShopParts hub="https://hub.example" />);
