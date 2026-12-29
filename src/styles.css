@@ -6,6 +6,12 @@
 @import "@grandline/ui/styles.css";
 @import "@grandline/ui/marketplace.css";
 
+/* Keep the wide provider menu open as the pointer crosses the header padding. */
+.grandline-header details.static > .nav-dropdown {
+  margin-top: -1rem;
+  padding-top: 1rem;
+}
+
 .listing-choices,
 .listing-day {
   display: grid;
