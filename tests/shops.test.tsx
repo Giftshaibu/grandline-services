@@ -19,7 +19,7 @@ it("shows supplied services without invented contact or inventory", () => {
     />,
   );
   expect(screen.getByText("Engine repair")).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Services" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Products and services" })).toBeVisible();
   expect(screen.queryByRole("link", { name: "Call" })).not.toBeInTheDocument();
 });
 it("links all parts rather than a hypothetical shop filter", () => {

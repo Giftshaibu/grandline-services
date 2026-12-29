@@ -150,7 +150,7 @@ export function ApplicationWizard({
               {step === last ? renderReview(edit) : renderStep(step)}
             </fieldset>
             {step === last && fees}
-            <div className="grandline-wizard-actions">
+            <div className="grandline-wizard-actions" data-review={step === last}>
               <Button
                 data-step-action="back"
                 variant="secondary"

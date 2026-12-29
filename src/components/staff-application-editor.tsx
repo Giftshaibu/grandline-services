@@ -110,44 +110,13 @@ export function StaffApplicationEditor({
             ? "Saving updates the public listing."
             : "Saving keeps the listing private."}
         </p>
-        {(application.publication ? [1, 2, 4] : [0, 1, 2, 4]).map((step) => (
+        {[0, 1].map((step) => (
           <BusinessApplicationFields
             key={step}
             step={step}
             draft={draft}
-            update={(key, value) =>
-              setDraft((current) => ({ ...current, [key]: value }))
-            }
-            updateService={(index, key, value) =>
-              setDraft((current) => ({
-                ...current,
-                offerings: current.offerings.map((item, position) =>
-                  position === index ? { ...item, [key]: value } : item,
-                ),
-              }))
-            }
-            addService={() =>
-              setDraft((current) => ({
-                ...current,
-                offerings: [
-                  ...current.offerings,
-                  {
-                    id: crypto.randomUUID(),
-                    category: "",
-                    description: "",
-                    price: "",
-                  },
-                ],
-              }))
-            }
-            removeService={(index) =>
-              setDraft((current) => ({
-                ...current,
-                offerings: current.offerings.filter(
-                  (_, position) => position !== index,
-                ),
-              }))
-            }
+            locked={!!application.publication}
+            update={(patch) => setDraft((current) => ({ ...current, ...patch }))}
           />
         ))}
         <label>
@@ -156,7 +125,7 @@ export function StaffApplicationEditor({
             checked={publishPhone}
             onChange={(event) => setPublishPhone(event.target.checked)}
           />{" "}
-          Show the contact phone publicly
+          Show phone and WhatsApp numbers publicly
         </label>
         <div>
           <h4>Listing photos</h4>

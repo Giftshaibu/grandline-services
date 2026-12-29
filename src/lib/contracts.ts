@@ -26,6 +26,22 @@ export const providerSchema = z.object({
   location: text,
   serviceArea: z.array(text).default([]),
   images: z.array(safeUrl).default([]),
+  type: text.optional(),
+  country: z.string().optional(),
+  address: z.string().optional(),
+  website: z.union([safeUrl, z.literal("")]).optional(),
+  delivery: z.boolean().nullish(),
+  coverage: z.string().optional(),
+  hours: z
+    .array(
+      z.object({
+        day: text,
+        open: z.boolean(),
+        opens: text.optional(),
+        closes: text.optional(),
+      }),
+    )
+    .nullish(),
   contact: contactSchema,
 });
 export const categorySchema = z.object({ slug: text, name: text });
@@ -64,6 +80,15 @@ export type Enquiry = z.infer<typeof enquirySchema>;
 export const entrySchema = providerSchema.extend({
   reviewStatus: z.enum(["pending", "approved"]).optional(),
   businessSlug: text.optional(),
+  services: z
+    .array(
+      z.object({
+        category: text,
+        description: z.string().optional(),
+        price: z.number().nullish(),
+      }),
+    )
+    .optional(),
   categories: z.array(text).min(1),
   supportedMakes: z.array(text).optional(),
   operatingHours: z.array(z.object({ day: text, hours: text })).optional(),
@@ -80,6 +105,7 @@ export const shopSchema = providerSchema.extend({
     .array(
       z.object({
         name: text,
+        price: z.number().nullish(),
         description: z.string().max(2000).optional(),
         category: text,
       }),

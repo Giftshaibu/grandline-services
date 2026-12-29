@@ -1,208 +1,300 @@
-import { ApplicationField as Field } from "./application-fields";
-import { categories } from "../lib/categories";
-import type {
-  BusinessApplication,
-  ServiceOffering,
+import { useContext } from "react";
+import {
+  ApplicationField as Field,
+  ApplicationValidation,
+} from "./application-fields";
+import {
+  types,
+  days,
+  type BusinessApplication,
 } from "../lib/business-application";
+import { categories, groups } from "../lib/categories";
 type Props = {
   draft: BusinessApplication;
-  update: (
-    field: keyof Omit<BusinessApplication, "offerings">,
-    value: string,
-  ) => void;
-  updateService: (
-    index: number,
-    field: keyof ServiceOffering,
-    value: string,
-  ) => void;
-  addService: () => void;
-  removeService: (index: number) => void;
   step: number;
+  locked?: boolean;
+  update: (patch: Partial<BusinessApplication>) => void;
 };
 export function BusinessApplicationFields({
-  draft,
-  update,
-  updateService,
-  addService,
-  removeService,
+  draft: d,
   step,
+  update,
+  locked,
 }: Props) {
-  if (step === 0)
+  const { errors, clear } = useContext(ApplicationValidation);
+  function input(
+    key: keyof BusinessApplication,
+    label: string,
+    maxLength = 120,
+    type = "text",
+    hint = "",
+  ) {
     return (
-      <Field name="type" label="Business type">
-        <select
-          value={draft.type}
-          onChange={(event) => update("type", event.target.value)}
-        >
-          <option value="">Choose a business type</option>
-          <option value="shop">Physical shop or garage</option>
-          <option value="mobile">
-            Independent or mobile service provider
-          </option>
-        </select>
+      <Field name={key} label={label} hint={hint}>
+        <input
+          type={type}
+          maxLength={maxLength}
+          value={String(d[key])}
+          onChange={(e) => update({ [key]: e.target.value })}
+        />
       </Field>
     );
-  if (step === 1)
-    return (
-      <div className="application-form-grid">
-        <Field name="name" label="Business or provider name">
-          <input
-            value={draft.name}
-            onChange={(event) => update("name", event.target.value)}
-            maxLength={120}
-          />
-        </Field>
-        <Field name="location" label="Base location">
-          <input
-            value={draft.location}
-            onChange={(event) => update("location", event.target.value)}
-            maxLength={120}
-            placeholder="Town or district"
-          />
-        </Field>
-        <div className="application-wide">
-          <Field name="description" label="Business description">
-            <textarea
-              value={draft.description}
-              onChange={(event) => update("description", event.target.value)}
-              minLength={10}
-              maxLength={2000}
-            />
-          </Field>
-        </div>
-        <div className="application-wide">
-          <Field
-            name="areas"
-            label={
-              draft.type === "mobile"
-                ? "Service areas"
-                : "Service areas (optional)"
-            }
-            hint="Separate towns or districts with commas."
-          >
-            <input
-              value={draft.areas}
-              onChange={(event) => update("areas", event.target.value)}
-              maxLength={500}
-            />
-          </Field>
-        </div>
-      </div>
-    );
-  if (step === 2)
+  }
+  const areas = input(
+    "areas",
+    "Operating areas" +
+      (d.premises && !["mobile", "online", "individual"].includes(d.type)
+        ? " (optional)"
+        : ""),
+    500,
+    "text",
+    "Separate towns or districts with commas.",
+  );
+  if (step === 0)
     return (
       <>
-        <p className="muted">
-          Add the services offered by this business. Advertised prices are
-          optional whole-MWK service prices, not monthly listing fees.
-        </p>
-        {draft.offerings.map((service, index) => (
-          <section className="application-service" key={service.id}>
-            <div>
-              <h3>Service {index + 1}</h3>
-              <button
-                className="text-action"
-                type="button"
-                disabled={draft.offerings.length === 1}
-                onClick={() => removeService(index)}
-                aria-label={`Remove service ${index + 1}`}
-              >
-                Remove service
-              </button>
-            </div>
-            <div className="application-form-grid">
-              <Field
-                name={`services.${index}.category`}
-                label={`Service ${index + 1} category`}
-              >
-                <select
-                  value={service.category}
-                  onChange={(event) =>
-                    updateService(index, "category", event.target.value)
-                  }
-                >
-                  <option value="">Choose a category</option>
-                  {categories.map(([slug, label]) => (
-                    <option key={slug} value={slug}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field
-                name={`services.${index}.price`}
-                label={`Service ${index + 1} advertised price (MWK, optional)`}
-              >
+        <div className="application-form-grid">
+          <Field name="premises" label="Do customers visit your premises?">
+            <select
+              value={d.premises ? "yes" : "no"}
+              onChange={(e) => update({ premises: e.target.value === "yes" })}
+            >
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </Field>
+          {input(
+            "name",
+            "Business or provider name",
+            120,
+            "text",
+            "Your own or trading name is fine.",
+          )}
+          <div className="application-wide">
+            <Field
+              name="description"
+              label="Business description"
+              hint="Use at least 10 characters."
+            >
+              <textarea
+                maxLength={2000}
+                value={d.description}
+                onChange={(e) => update({ description: e.target.value })}
+              />
+            </Field>
+          </div>
+          {input("country", "Country", 100)}
+          {input("location", "City or district")}
+          {d.premises && input("address", "Street address", 300)}
+          {areas}
+          {input("contactName", "Contact name")}
+          {input("phone", "Phone", 30, "tel")}
+          <div>
+            <label className="draft-phone-consent">
+              <input
+                type="checkbox"
+                checked={d.samePhone}
+                onChange={(e) => {
+                  clear("whatsapp");
+                  update({ samePhone: e.target.checked });
+                }}
+              />
+              WhatsApp same as phone
+            </label>
+            {!d.samePhone &&
+              input(
+                "whatsapp",
+                "WhatsApp (optional)",
+                30,
+                "tel",
+                "Include the country code.",
+              )}
+          </div>
+          {input("email", "Email (optional)", 254, "email")}
+          {input("website", "Website or social link (optional)", 500, "url")}
+          <Field name="delivery" label="Do you offer delivery?">
+            <select
+              value={d.delivery ? "yes" : "no"}
+              onChange={(e) => update({ delivery: e.target.value === "yes" })}
+            >
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </Field>
+          {d.delivery && input("coverage", "Delivery coverage (optional)", 500)}
+        </div>
+        <label className="draft-phone-consent">
+          <input
+            type="checkbox"
+            checked={!!d.hours}
+            onChange={(e) =>
+              update({
+                hours: e.target.checked
+                  ? days.map((day) => ({
+                      day,
+                      open: false,
+                      opens: "",
+                      closes: "",
+                    }))
+                  : null,
+              })
+            }
+          />
+          Add opening hours
+        </label>
+        {d.hours?.map((h) => {
+          const change = (patch: Partial<typeof h>) => {
+            clear(h.day);
+            update({
+              hours:
+                d.hours?.map((item) =>
+                  item.day === h.day ? { ...item, ...patch } : item,
+                ) ?? null,
+            });
+          };
+          return (
+            <fieldset key={h.day} className="listing-day">
+              <legend>{h.day}</legend>
+              <label className="draft-phone-consent">
                 <input
-                  inputMode="numeric"
-                  value={service.price}
-                  onChange={(event) =>
-                    updateService(index, "price", event.target.value)
-                  }
-                  maxLength={16}
+                  type="checkbox"
+                  checked={h.open}
+                  aria-label={h.day + " open"}
+                  onChange={(e) => change({ open: e.target.checked })}
                 />
-              </Field>
-              <div className="application-wide">
-                <Field
-                  name={`services.${index}.description`}
-                  label={`Service ${index + 1} description`}
-                >
-                  <textarea
-                    value={service.description}
-                    onChange={(event) =>
-                      updateService(index, "description", event.target.value)
-                    }
-                    minLength={10}
-                    maxLength={2000}
-                  />
-                </Field>
-              </div>
-            </div>
-          </section>
-        ))}
-        <button
-          className="button secondary"
-          type="button"
-          disabled={draft.offerings.length >= 20}
-          onClick={addService}
-        >
-          Add another service
-        </button>
-        <p className="field-hint">
-          Up to 20 service offerings in this preview.
-        </p>
+                {h.open ? "Open" : "Closed"}
+              </label>
+              {h.open &&
+                (["opens", "closes"] as const).map((k) => (
+                  <Field
+                    key={k}
+                    name={k === "opens" ? h.day : h.day + k}
+                    label={h.day + (k === "opens" ? " opens" : " closes")}
+                  >
+                    <input
+                      type="time"
+                      value={h[k]}
+                      onChange={(e) => change({ [k]: e.target.value })}
+                    />
+                  </Field>
+                ))}
+            </fieldset>
+          );
+        })}
       </>
     );
   return (
-    <div className="application-form-grid">
-      <Field name="contactName" label="Contact name">
-        <input
-          value={draft.contactName}
-          onChange={(event) => update("contactName", event.target.value)}
-          autoComplete="name"
-          maxLength={120}
-        />
-      </Field>
-      <Field name="phone" label="Contact phone">
-        <input
-          type="tel"
-          value={draft.phone}
-          onChange={(event) => update("phone", event.target.value)}
-          autoComplete="tel"
-          maxLength={30}
-        />
-      </Field>
-      <div className="application-wide">
-        <Field name="email" label="Contact email">
-          <input
-            type="email"
-            value={draft.email}
-            onChange={(event) => update("email", event.target.value)}
-            autoComplete="email"
-            maxLength={254}
-          />
-        </Field>
-      </div>
-    </div>
+    <>
+      <fieldset disabled={locked}>
+        <legend>Business type</legend>
+        <div className="listing-choices">
+          {types.map(([key, name, example]) => (
+            <label key={key} className="listing-choice">
+              <input
+                type="radio"
+                name="business-type"
+                checked={d.type === key}
+                aria-invalid={!!errors["type"]}
+                onChange={() => {
+                  clear("type");
+                  update({ type: key });
+                }}
+              />
+              <span>
+                {name}
+                <small>{example}</small>
+              </span>
+            </label>
+          ))}
+        </div>
+        {errors["type"] && <p className="field-error">{errors["type"]}</p>}
+      </fieldset>
+      {d.premises &&
+        !locked &&
+        ["online", "mobile", "individual"].includes(d.type) &&
+        areas}
+      <p>
+        Choose all categories that apply. Notes and starting prices are
+        optional.
+      </p>
+      {errors["offerings"] && (
+        <p className="field-error">{errors["offerings"]}</p>
+      )}
+      {groups.map(([group, title]) => (
+        <fieldset key={group}>
+          <legend>{title}</legend>
+          <div className="listing-choices">
+            {categories
+              .filter((row) => row[3] === group)
+              .map(([category, label]) => {
+                const selected = d.offerings.filter(
+                  (o) => o.category === category,
+                );
+                return (
+                  <div key={category}>
+                    <label className="listing-choice">
+                      <input
+                        type="checkbox"
+                        checked={!!selected.length}
+                        aria-invalid={!!errors["offerings"]}
+                        onChange={(e) => {
+                          clear("offerings");
+                          update({
+                            offerings: e.target.checked
+                              ? [
+                                  ...d.offerings,
+                                  {
+                                    id: category,
+                                    category,
+                                    description: "",
+                                    price: "",
+                                  },
+                                ]
+                              : d.offerings.filter(
+                                  (o) => o.category !== category,
+                                ),
+                          });
+                        }}
+                      />
+                      {label}
+                    </label>
+                    {selected.map((o) => {
+                      const index = d.offerings.indexOf(o);
+                      return (
+                        <div key={o.id}>
+                          {(["description", "price"] as const).map((k) => (
+                            <Field
+                              key={k}
+                              name={k + index}
+                              label={
+                                label + (k === "price" ? " from MK" : " note")
+                              }
+                            >
+                              <input
+                                inputMode={k === "price" ? "numeric" : "text"}
+                                maxLength={k === "price" ? 16 : 2000}
+                                value={o[k]}
+                                onChange={(e) =>
+                                  update({
+                                    offerings: d.offerings.map((item) =>
+                                      item === o
+                                        ? { ...item, [k]: e.target.value }
+                                        : item,
+                                    ),
+                                  })
+                                }
+                              />
+                            </Field>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+          </div>
+        </fieldset>
+      ))}
+    </>
   );
 }

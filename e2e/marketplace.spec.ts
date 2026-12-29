@@ -31,7 +31,7 @@ test("shop search persists and unavailable shops omit placeholder sections", asy
   await page.goto("/shops?q=garage&location=Mzuzu", {
     waitUntil: "domcontentloaded",
   });
-  await expect(page.getByLabel("Service or expertise")).toHaveValue("garage");
+  await expect(page.getByLabel("Product or service")).toHaveValue("garage");
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByLabel("Location", { exact: true })).toHaveValue(
     "Mzuzu",

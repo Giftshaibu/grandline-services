@@ -13,6 +13,7 @@ import {
 import { serviceDraft, restoreServiceDraft } from "./service-draft";
 import {
   businessErrors,
+  businessSteps,
   emptyBusinessApplication,
   type BusinessApplication,
 } from "./business-application";
@@ -243,7 +244,7 @@ export function useSavedApplication(
     return current;
   }
   async function submit(token: TokenSource) {
-    for (let step = 0; step < 5; step++) {
+    for (let step = 0; step < businessSteps.length - 1; step++) {
       const errors = businessErrors(draft, step);
       if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]);
     }

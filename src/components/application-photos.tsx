@@ -34,7 +34,7 @@ export function ApplicationPhotos({
   const [error, setError] = useState("");
   return (
     <div>
-      <h3>Photos are optional</h3>
+      <h3>Logo or business photos (optional)</h3>
       <p className="muted">
         Up to eight JPEG, PNG or WebP images, originals up to 30 MiB. Files stay in
         this browser tab until you save your draft and photos.

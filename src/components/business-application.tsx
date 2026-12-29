@@ -5,13 +5,9 @@ import {
   DraftSavedPhotos,
 } from "./live-application-actions";
 import { liveServices } from "../lib/config";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ApplicationWizard } from "./application-wizard";
-import {
-  ApplicationPhotos,
-  PhotoGallery,
-  useApplicationPhotos,
-} from "./application-photos";
+import { ApplicationPhotos, useApplicationPhotos } from "./application-photos";
 import {
   ReviewSection,
   ReviewFacts,
@@ -25,29 +21,23 @@ import {
   emptyBusinessApplication,
   serviceLabel,
   type BusinessApplication,
-  type ServiceOffering,
+  types,
 } from "../lib/business-application";
 import { optionalPrice } from "../lib/application-validation";
 export function BusinessApplicationFlow() {
   const [draft, setDraft] = useState(emptyBusinessApplication);
   const photos = useApplicationPhotos();
-  const nextService = useRef(2);
   const [resetKey, setResetKey] = useState(0);
-  const update = (
-    field: keyof Omit<BusinessApplication, "offerings">,
-    value: string,
-  ) => setDraft((previous) => ({ ...previous, [field]: value }));
-  const updateService = (
-    index: number,
-    field: keyof ServiceOffering,
-    value: string,
-  ) =>
-    setDraft((previous) => ({
-      ...previous,
-      offerings: previous.offerings.map((service, item) =>
-        item === index ? { ...service, [field]: value } : service,
-      ),
-    }));
+  const photosField = (
+    <>
+      <DraftSavedPhotos />
+      <ApplicationPhotos
+        files={photos.files}
+        previews={photos.previews}
+        onChange={photos.setFiles}
+      />
+    </>
+  );
   return (
     <DraftController
       key={resetKey}
@@ -59,104 +49,85 @@ export function BusinessApplicationFlow() {
         photos.setFiles([]);
       }}
     >
-    <ApplicationWizard
-      title="List your business"
-      steps={businessSteps}
-      validateStep={(step) => businessErrors(draft, step)}
-      onReset={() => {
-        setDraft(emptyBusinessApplication());
-        photos.setFiles([]);
-        nextService.current = 2;
-        setResetKey((value) => value + 1);
-      }}
-      live={liveServices}
-      fees={<ListingFeeGuide rows={businessFeeRows(draft)} />}
-      renderStep={(step) =>
-        step === 3 ? (
+      <ApplicationWizard
+        title="List your business"
+        steps={businessSteps}
+        validateStep={(step) => businessErrors(draft, step)}
+        onReset={() => {
+          setDraft(emptyBusinessApplication());
+          photos.setFiles([]);
+
+          setResetKey((value) => value + 1);
+        }}
+        live={liveServices}
+        fees={<ListingFeeGuide rows={businessFeeRows(draft)} />}
+        renderStep={(step) => (
           <>
-            <DraftSavedPhotos />
-            <ApplicationPhotos
-              files={photos.files}
-              previews={photos.previews}
-              onChange={photos.setFiles}
+            {step === 0 && <DraftBusinessField />}
+            <BusinessApplicationFields
+              step={step}
+              draft={draft}
+              update={(patch: Partial<BusinessApplication>) =>
+                setDraft((previous) => ({ ...previous, ...patch }))
+              }
             />
+            {step === 0 && (
+              <>
+                <DraftPhoneConsent />
+                {photosField}
+              </>
+            )}
           </>
-        ) : (
+        )}
+        renderReview={(edit) => (
           <>
-          {step === 1 && <DraftBusinessField />}
-          <BusinessApplicationFields
-            step={step}
-            draft={draft}
-            update={update}
-            updateService={updateService}
-            addService={() => {
-              const id = `service-${nextService.current++}`;
-              setDraft((previous) => ({
-                ...previous,
-                offerings: [
-                  ...previous.offerings,
-                  { id, category: "", description: "", price: "" },
-                ],
-              }));
-            }}
-            removeService={(index) =>
-              setDraft((previous) => ({
-                ...previous,
-                offerings: previous.offerings.filter(
-                  (_, item) => item !== index,
-                ),
-              }))
-            }
-          />
-          {step === 4 && <DraftPhoneConsent />}
+            {photosField}
+            <ReviewSection title="Business information" step={0} edit={edit}>
+              <ReviewFacts
+                items={[
+                  ["Business name", draft.name],
+                  ["Description", draft.description],
+                  [
+                    "Location",
+                    [
+                      draft.premises && draft.address,
+                      draft.location,
+                      draft.country,
+                    ]
+                      .filter(Boolean)
+                      .join(", "),
+                  ],
+                  ["Operating areas", draft.areas],
+                  ["Contact name", draft.contactName],
+                  ["Phone", draft.phone],
+                  ["WhatsApp", draft.samePhone ? draft.phone : draft.whatsapp],
+                  ["Email", draft.email],
+                  ["Website", draft.website],
+                  [
+                    "Delivery",
+                    draft.delivery ? draft.coverage || "Available" : "No",
+                  ],
+                ]}
+              />
+              {draft.hours?.map((h) => (
+                <p key={h.day}>
+                  {h.day} · {h.open ? h.opens + " – " + h.closes : "Closed"}
+                </p>
+              ))}
+            </ReviewSection>
+            <ReviewSection title="Type & categories" step={1} edit={edit}>
+              <p>{types.find(([key]) => key === draft.type)?.[1]}</p>
+              {draft.offerings.map((o) => (
+                <p key={o.id}>
+                  <strong>{serviceLabel(o.category)}</strong>
+                  {o.description && " · " + o.description}
+                  {o.price && " · From " + optionalPrice(o.price)}
+                </p>
+              ))}
+            </ReviewSection>
           </>
-        )
-      }
-      renderReview={(edit) => (
-        <>
-          <ReviewSection title="Business type" step={0} edit={edit}>
-            <p>
-              {draft.type === "shop"
-                ? "Physical shop or garage"
-                : "Independent or mobile service provider"}
-            </p>
-          </ReviewSection>
-          <ReviewSection title="Business details" step={1} edit={edit}>
-            <ReviewFacts
-              items={[
-                ["Business name", draft.name],
-                ["Description", draft.description],
-                ["Base location", draft.location],
-                ["Service areas", draft.areas],
-              ]}
-            />
-          </ReviewSection>
-          <ReviewSection title="Services" step={2} edit={edit}>
-            {draft.offerings.map((service, index) => (
-              <div className="application-review-service" key={service.id}>
-                <h4>
-                  {index + 1}. {serviceLabel(service.category)}
-                </h4>
-                <p>{service.description}</p>
-                <p>Advertised service price: {optionalPrice(service.price)}</p>
-              </div>
-            ))}
-          </ReviewSection>
-          <ReviewSection title="Photos" step={3} edit={edit}>
-            <PhotoGallery previews={photos.previews} />
-          </ReviewSection>
-          <ReviewSection title="Contact details" step={4} edit={edit}>
-            <ReviewFacts
-              items={[
-                ["Contact name", draft.contactName],
-                ["Phone", draft.phone],
-                ["Email", draft.email],
-              ]}
-            />
-          </ReviewSection>
-        </>
-      )}
-    />
+        )}
+      />
     </DraftController>
   );
 }

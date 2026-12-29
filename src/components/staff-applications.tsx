@@ -384,7 +384,13 @@ function StaffQueue({ session }: { session: Session }) {
                       {staffLabel(key.replace(/([a-z])([A-Z])/g, "$1 $2"))}
                     </dt>
                     <dd>
-                      {Array.isArray(value) ? value.join(", ") : String(value)}
+                      {Array.isArray(value)
+                        ? value.map((item) => {
+                            if (!item || typeof item !== "object") return item;
+                            const times = item.open ? item.opens + " – " + item.closes : "Closed";
+                            return item.day + " " + times;
+                          }).join(", ")
+                        : String(value ?? "Unspecified")}
                     </dd>
                   </div>
                 ))}

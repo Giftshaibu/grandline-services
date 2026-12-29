@@ -6,7 +6,7 @@ import { ListingCallout } from "../components/listing-callout";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { MarketplaceHero } from "../components/marketplace-hero";
 import { Search } from "../components/search";
-import { categories } from "../lib/categories";
+import { categories, groups } from "../lib/categories";
 export const Route = createFileRoute("/")({
   loader: ({ context }) => loadHomeCatalogue(context.queryClient),
   component: Home,
@@ -18,7 +18,7 @@ function Home() {
     <>
       <MarketplaceHero
         slot="home-hero"
-        title="Your vehicle. The right people."
+        title="Auto Services &amp; Suppliers"
         description="Explore automotive shops, specialist services and spare parts across Malawi."
       >
         <a className="button" href="/shops">
@@ -32,21 +32,29 @@ function Home() {
             void navigate({ to: "/providers", search });
           }}
         />
-        <SectionHeading title="Explore automotive expertise" action={
-          <Link to="/providers">All services →</Link>
-        } />
-        <div className="category-list">
-          {categories.map(([slug, name]) => (
-            <Link
-              key={slug}
-              className="category-link"
-              to="/providers"
-              search={{ category: slug }}
-            >
-              {name}
-            </Link>
-          ))}
-        </div>
+        <SectionHeading
+          title="Browse by category"
+          action={<Link to="/providers">All providers →</Link>}
+        />
+        {groups.map(([group, title]) => (
+          <section key={group}>
+            <h3>{title}</h3>
+            <div className="category-list">
+              {categories
+                .filter((row) => row[3] === group)
+                .map(([slug, name]) => (
+                  <Link
+                    key={slug}
+                    className="category-link"
+                    to="/providers"
+                    search={{ category: slug }}
+                  >
+                    {name}
+                  </Link>
+                ))}
+            </div>
+          </section>
+        ))}
       </section>
       <HomeCatalogue initial={initial} />
       <EcosystemDiscovery />

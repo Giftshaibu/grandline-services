@@ -18,10 +18,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ...(privatePage(matches[matches.length - 1]?.pathname ?? '/') ? [{ name: 'robots', content: 'noindex,follow' }] : []),
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { title: "Grandline Services | grandlineauto" },
+        { title: "Auto Services & Suppliers | grandlineauto" },
         {
           name: "description",
-          content: "Find automotive service providers across Malawi.",
+          content: "Find auto services, garages, parts and automotive suppliers across Malawi.",
         },
       ],
       links: [

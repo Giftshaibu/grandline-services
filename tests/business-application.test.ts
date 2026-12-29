@@ -1,3 +1,4 @@
+import { restoreServiceDraft, serviceDraft } from "../src/lib/service-draft";
 import { it, expect } from "vitest";
 import {
   emptyBusinessApplication,
@@ -6,24 +7,31 @@ import {
 } from "../src/lib/business-application";
 it("validates required business, service and contact fields", () => {
   const draft = emptyBusinessApplication();
-  expect(businessErrors(draft, 0)).toHaveProperty("type");
-  expect(businessErrors(draft, 1)).toHaveProperty("name");
-  expect(businessErrors(draft, 2)["services.0.category"]).toBeTruthy();
-  expect(businessErrors(draft, 4)).toHaveProperty("email");
-  draft.type = "mobile";
-  expect(businessErrors(draft, 1)).toHaveProperty("areas");
+  expect(businessErrors(draft, 0)).toMatchObject({
+    name: expect.any(String),
+    areas: expect.any(String),
+    phone: expect.any(String),
+  });
+  expect(businessErrors(draft, 0)).not.toHaveProperty("email");
+  expect(businessErrors(draft, 1)).toMatchObject({
+    type: expect.any(String),
+    offerings: expect.any(String),
+  });
 });
 it("rejects fractional/negative/unsafe advertised prices but accepts omission and whole MWK", () => {
   const draft = emptyBusinessApplication();
-  draft.offerings[0]!.category = "mechanics";
+  draft.type = "garage";
+  draft.offerings = [
+    { id: "1", category: "mechanics", description: "", price: "" },
+  ];
   draft.offerings[0]!.description = "Engine service and repairs";
   for (const value of ["-1", "1.5", "9007199254740992"]) {
     draft.offerings[0]!.price = value;
-    expect(businessErrors(draft, 2)["services.0.price"]).toBeTruthy();
+    expect(businessErrors(draft, 1)["price0"]).toBeTruthy();
   }
   for (const value of ["", "0", "25000"]) {
     draft.offerings[0]!.price = value;
-    expect(businessErrors(draft, 2)).toEqual({});
+    expect(businessErrors(draft, 1)).toEqual({});
   }
 });
 it("shows informational rates without adding or duplicating them", () => {
@@ -37,4 +45,52 @@ it("shows informational rates without adding or duplicating them", () => {
   expect(businessFeeRows(draft).map((row) => row.amount)).toEqual([
     50000, 20000, 50000,
   ]);
+});
+
+it.each([
+  ["shop", "spare-parts"],
+  ["garage", "garages"],
+  ["individual", "chauffeur"],
+  ["online", "oils-lubricants"],
+])("round trips %s without hours or email", (type, category) => {
+  const d = {
+    ...emptyBusinessApplication(),
+    type,
+    category,
+    name: "Workshop",
+    location: "Lilongwe",
+    areas: "Central",
+    phone: "+265991234567",
+    contactName: "Owner",
+    description: "Business description",
+    offerings: [{ id: "1", category, price: "", description: "" }],
+  };
+  expect(businessErrors(d, 0)).toEqual({});
+  expect(businessErrors(d, 1)).toEqual({});
+  const { draft } = restoreServiceDraft(serviceDraft(d, false));
+  expect(draft.hours).toBeNull();
+  expect(draft.offerings[0]?.category).toBe(category);
+});
+it("restores legacy shop drafts with location and no invented hours", () => {
+  const saved = {
+    type: "shop",
+    name: "Shop",
+    description: "Parts shop",
+    location: "Lilongwe",
+    phone: "1234567",
+    contactName: "Owner",
+    publishPhone: false,
+    serviceAreas: [],
+    offerings: [
+      { category: "mechanics", price: 0, description: "Service note" },
+    ],
+  };
+  const { draft } = restoreServiceDraft(saved);
+  expect(draft).toMatchObject({
+    premises: true,
+    address: "Lilongwe",
+    hours: null,
+    country: "Malawi",
+  });
+  expect(draft.offerings[0]?.price).toBe("0");
 });

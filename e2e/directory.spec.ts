@@ -13,9 +13,9 @@ test("public discovery criteria survive reload without fake API requests", async
     timeout: 30000,
   });
   await expect(
-    page.getByRole("heading", { name: "Find a service provider", exact: true }),
+    page.getByRole("heading", { name: "Find a service provider or supplier", exact: true }),
   ).toBeVisible();
-  await page.getByLabel("Service or expertise").fill("repair");
+  await page.getByLabel("Product or service").fill("repair");
   await page.getByLabel("Location", { exact: true }).fill("Lilongwe");
   await page.getByRole("button", { name: "Find providers" }).click();
   await expect(page).toHaveURL(/q=repair/);
@@ -23,7 +23,7 @@ test("public discovery criteria survive reload without fake API requests", async
   await expect(page.locator("html")).toHaveAttribute("data-app-ready", "true", {
     timeout: 30000,
   });
-  await expect(page.getByLabel("Service or expertise")).toHaveValue("repair");
+  await expect(page.getByLabel("Product or service")).toHaveValue("repair");
   await expect(
     page.getByText("Listings are temporarily unavailable.", { exact: true }),
   ).toBeVisible();
@@ -35,7 +35,7 @@ test("public discovery criteria survive reload without fake API requests", async
     ),
   ).toBe(true);
   await page.getByRole("link", { name: "Clear search" }).click();
-  await expect(page.getByLabel("Service or expertise")).toHaveValue("");
+  await expect(page.getByLabel("Product or service")).toHaveValue("");
 });
 test("details cannot submit unavailable enquiries", async ({ page }) => {
   await page.goto("/providers/not-a-real-listing", {
@@ -107,7 +107,7 @@ test("known unavailable state renders without client JavaScript", async ({
     waitUntil: "domcontentloaded",
   });
   await page.getByRole("link", { name: "Clear search" }).click();
-  await expect(page.getByLabel("Service or expertise")).toHaveValue("");
+  await expect(page.getByLabel("Product or service")).toHaveValue("");
   await expect(page).not.toHaveURL(/q=repair/);
   await context.close();
 });

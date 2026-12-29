@@ -1,5 +1,5 @@
 import { normalizeSearch, type DirectorySearch } from "../lib/contracts";
-import { categories } from "../lib/categories";
+import { categories, groups } from "../lib/categories";
 export function Search({
   initial = {},
   onSearch,
@@ -21,7 +21,7 @@ export function Search({
       }}
     >
       <label>
-        Service or expertise
+        Product or service
         <input
           name="q"
           defaultValue={initial.q}
@@ -39,13 +39,19 @@ export function Search({
         />
       </label>
       <label>
-        Service category
+        Business category
         <select name="category" defaultValue={initial.category || ""}>
-          <option value="">All services</option>
-          {categories.map(([slug, name]) => (
-            <option key={slug} value={slug}>
-              {name}
-            </option>
+          <option value="">All categories</option>
+          {groups.map(([group, title]) => (
+            <optgroup key={group} label={title}>
+              {categories
+                .filter((row) => row[3] === group)
+                .map(([slug, name]) => (
+                  <option key={slug} value={slug}>
+                    {name}
+                  </option>
+                ))}
+            </optgroup>
           ))}
         </select>
       </label>

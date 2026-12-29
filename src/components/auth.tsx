@@ -59,8 +59,8 @@ const welcomeOptions = [
 ];
 function ConfiguredWelcome() {
   const { isLoaded, isSignedIn } = useAuth();
-  return <WelcomeDialog product="services" title="What brings you to Grandline Services?" description="Find local help or bring your business to Grandline." options={welcomeOptions} browseIcon={<HugeiconsIcon icon={Search01Icon} size={20} />} ready={isLoaded} signedIn={!!isSignedIn} />;
+  return <WelcomeDialog product="services" title="What brings you to Auto Services & Suppliers?" description="Find local help or bring your business to Grandline." options={welcomeOptions} browseIcon={<HugeiconsIcon icon={Search01Icon} size={20} />} ready={isLoaded} signedIn={!!isSignedIn} />;
 }
 export function ProductWelcome() {
-  return clerkKey ? <ConfiguredWelcome /> : <WelcomeDialog product="services" title="What brings you to Grandline Services?" description="Find local help or bring your business to Grandline." options={welcomeOptions} browseIcon={<HugeiconsIcon icon={Search01Icon} size={20} />} />;
+  return clerkKey ? <ConfiguredWelcome /> : <WelcomeDialog product="services" title="What brings you to Auto Services & Suppliers?" description="Find local help or bring your business to Grandline." options={welcomeOptions} browseIcon={<HugeiconsIcon icon={Search01Icon} size={20} />} />;
 }

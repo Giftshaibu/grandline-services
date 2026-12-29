@@ -42,7 +42,7 @@ test("production catalogue filters without exposing development samples", async 
     page.getByRole("complementary", { name: "Sample catalogue notice" }),
   ).toHaveCount(0);
   await expect(page.locator(".sample-card")).toHaveCount(0);
-  await page.getByLabel("Service category").selectOption("mechanics");
+  await page.getByLabel("Business category").selectOption("mechanics");
   await page.getByRole("button", { name: "Find shops" }).click();
   await expect(page.locator(".sample-card")).toHaveCount(0);
   await expect(page).toHaveURL(/category=mechanics/);

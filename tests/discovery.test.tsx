@@ -7,7 +7,7 @@ import { entry } from "./fixtures";
 it("submits normalized criteria without claiming provider results", () => {
   const submit = vi.fn();
   render(<Search onSearch={submit} />);
-  fireEvent.change(screen.getByLabelText("Service or expertise"), {
+  fireEvent.change(screen.getByLabelText("Product or service"), {
     target: { value: " engine " },
   });
   fireEvent.change(screen.getByLabelText("Location"), {
@@ -21,10 +21,9 @@ it("renders only supplied provider facts and a real profile address", () => {
   expect(
     screen.getByRole("heading", { name: "Fixture Workshop" }),
   ).toBeVisible();
-  expect(screen.getByRole("link", { name: "Fixture Workshop" })).toHaveAttribute(
-    "href",
-    "/providers/fixture-provider",
-  );
+  expect(
+    screen.getByRole("link", { name: "Fixture Workshop" }),
+  ).toHaveAttribute("href", "/providers/fixture-provider");
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
   expect(screen.queryByText(/Verified|rating/i)).not.toBeInTheDocument();
 });
@@ -32,4 +31,20 @@ it("rejects invalid profile media without throwing", () => {
   expect(
     entrySchema.safeParse({ ...entry, images: ["not a URL"] }).success,
   ).toBe(false);
+});
+
+it("groups product and service filters and submits the chosen slug", () => {
+  const submit = vi.fn();
+  render(<Search onSearch={submit} />);
+  expect(
+    screen.getByRole("group", { name: "Automotive services" }),
+  ).toHaveTextContent("Chauffeur");
+  expect(
+    screen.getByRole("group", { name: "Automotive products" }),
+  ).toHaveTextContent("Oils");
+  fireEvent.change(screen.getByRole("combobox"), {
+    target: { value: "oils-lubricants" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Find providers" }));
+  expect(submit).toHaveBeenCalledWith({ category: "oils-lubricants" });
 });

@@ -5,3 +5,67 @@
 @import "tw-animate-css";
 @import "@grandline/ui/styles.css";
 @import "@grandline/ui/marketplace.css";
+
+.listing-choices,
+.listing-day {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.listing-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.listing-choice:has(:checked) {
+  border-color: var(--primary);
+  background: var(--muted);
+}
+.listing-choice small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted-foreground);
+}
+.listing-choice input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--primary);
+}
+.listing-day > *,
+.listing-choices > * {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .application-page .grandline-listing-progress ol {
+    justify-content: space-between;
+    gap: 0;
+  }
+  .application-page
+    .grandline-listing-progress
+    li:not(:has([aria-current]))
+    .grandline-step-number
+    + span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .application-page .grandline-wizard-actions[data-review="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+.application-step-title,
+.application-step-fields [aria-invalid="true"] {
+  scroll-margin-block-start: 14rem;
+}

@@ -60,7 +60,7 @@ function ShopDetail() {
     <div className="wrap">
       {sample && <SampleNotice />}
       <nav className="breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Services</a>
+        <a href="/">Auto Services &amp; Suppliers</a>
         <span>/</span>
         <a href="/shops">Shops</a>
       </nav>

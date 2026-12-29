@@ -24,6 +24,18 @@ export function ShopProfile({
     >
       <DetailFacts
         items={[
+          !!shop.address && ["Address", shop.address],
+          shop.delivery != null && [
+            "Delivery",
+            shop.delivery ? shop.coverage || "Available" : "Unavailable",
+          ],
+          ...(shop.hours ?? []).map(
+            (h) =>
+              [h.day, h.open ? h.opens + " – " + h.closes : "Closed"] as [
+                string,
+                string,
+              ],
+          ),
           shop.serviceArea.length > 0 && [
             "Service areas",
             shop.serviceArea.join(", "),
@@ -31,13 +43,28 @@ export function ShopProfile({
         ]}
       />
       <p>{shop.description}</p>
+      {shop.website && (
+        <a href={shop.website} target="_blank" rel="noopener noreferrer">
+          Website or social page ↗
+        </a>
+      )}
       {shop.services.length > 0 && (
         <section id="shop-services" className="shop-section">
-          <h2>Services</h2>
+          <h2>Products and services</h2>
           <DetailFacts
             items={shop.services.map(
               (service) =>
-                [service.name, service.description ?? ""] as [string, string],
+                [
+                  service.name,
+                  [
+                    service.description,
+                    service.price != null
+                      ? "From MK " + service.price.toLocaleString("en-MW")
+                      : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
+                ] as [string, string],
             )}
           />
         </section>

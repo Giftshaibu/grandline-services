@@ -137,7 +137,7 @@ export function DraftOutcome() {
         <p>
           {application.publication?.published
             ? "Your listing is live while staff review it."
-            : "Staff will review your listing."}
+            : "Your business listing has been submitted for review. Check My listings for publication updates."}
         </p>
       )}
       {application.status === "rejected" && reason && <p>{reason}</p>}
@@ -191,7 +191,7 @@ export function DraftButtons({ review, action = "all" }: {
           disabled={off}
           onClick={() => void state.execute(state.submit)}
         >
-          Submit listing
+          Submit Business Listing
         </Button>
       )}
     </>
@@ -313,7 +313,7 @@ export function DraftPhoneConsent() {
         disabled={!state.editable}
         onChange={(event) => state.setPublishPhone(event.target.checked)}
       />
-      Show my phone number on the public profile
+      Show my phone and WhatsApp numbers on the public profile
     </label>
   );
 }

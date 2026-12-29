@@ -7,12 +7,12 @@ export const marketplaceLinks = [
   },
   {
     href: "/providers",
-    label: "Services",
-    description: "Find expertise by category",
+    label: "Providers",
+    description: "Find services and products by category",
   },
 ] as const;
-export const productName: string = "Services";
-export const searchDestination = "/shops";
+export const productName: string = "Auto Services & Suppliers";
+export const searchDestination = "/providers";
 
 export function categoryLinks(href: string): { href: string; label: string }[] {
   return categories.map(([slug, label]) => ({

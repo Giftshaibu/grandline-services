@@ -1,3 +1,4 @@
+import {emptyBusinessApplication} from "../src/lib/business-application";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 vi.mock("../src/lib/config", () => ({
@@ -189,6 +190,7 @@ describe("business billing and staff controls", () => {
   });
   it("keeps exploration local until an explicit draft save and submits only after review", async () => {
     const draft = {
+      ...emptyBusinessApplication(),premises:true,address:"Main Street",
       type: "shop",
       name: "Test workshop",
       description: "Vehicle repairs and service",
@@ -263,7 +265,7 @@ describe("business billing and staff controls", () => {
     expect(request.mock.calls.some((call) => call[0].endsWith("/submit"))).toBe(
       false,
     );
-    fireEvent.click(screen.getByText("Submit listing"));
+    fireEvent.click(screen.getByText("Submit Business Listing"));
     await screen.findByText(
       "Application submitted. Eligible listings are published while staff review them. Payment is tracked separately and does not hide your listing. Check My businesses for your publication and payment status.",
     );

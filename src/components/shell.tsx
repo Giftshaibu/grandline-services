@@ -28,10 +28,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
         }
 
         searchDestination={searchDestination}
-        placeholder="Shop, service or expertise"
-        heading="Find a shop or specialist."
-        intro="Compare local shops, explore services and contact a provider."
-        description="Automotive shops and service providers across Malawi."
+        placeholder="Shop, product or service"
+        heading="Find a shop, supplier or specialist."
+        intro="Compare local shops, products and automotive services."
+        description="Automotive shops, suppliers and service providers across Malawi."
       >
         {children}
       </MarketplaceShell>

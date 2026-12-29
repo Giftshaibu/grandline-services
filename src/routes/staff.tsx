@@ -5,7 +5,7 @@ export const Route = createFileRoute("/staff")({
   validateSearch: parseStaffSearch,
   head: () => ({
     meta: [
-      { title: "Staff workspace | Grandline Services" },
+      { title: "Staff workspace | Auto Services & Suppliers" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

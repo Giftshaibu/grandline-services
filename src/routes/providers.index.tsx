@@ -47,8 +47,8 @@ function Providers() {
       <div className="browse-hero">
         <MarketplaceHero
           slot="providers-hero"
-          title="Find a service provider"
-          description="Search expertise and location across Malawi."
+          title="Find a service provider or supplier"
+          description="Search products and services by location across Malawi."
         />
       </div>
       <section className="wrap section">
@@ -61,7 +61,7 @@ function Providers() {
         <p className="criteria">
           {Object.values(search).filter(Boolean).length
             ? `Search criteria: ${Object.values(search).filter(Boolean).join(" · ")}`
-            : "All service categories"}{" "}
+            : "All categories"}{" "}
           · <a href="/providers">Clear search</a>
         </p>
         {import.meta.env.DEV && !directory.supported && result?.state === "unavailable" ? (
@@ -101,7 +101,7 @@ function Providers() {
           ) : (
             <div className="availability">
               <h2>No providers match this search.</h2>
-              <p>Try another service or location.</p>
+              <p>Try another product, service or location.</p>
             </div>
           ))}
         <ListingCallout />

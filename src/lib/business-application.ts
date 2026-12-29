@@ -6,7 +6,48 @@ export type ServiceOffering = {
   description: string;
   price: string;
 };
+export const types = [
+  ["shop", "Physical Automotive Shop", "A parts shop with a storefront"],
+  ["online", "Online Seller", "Sell oil or accessories through WhatsApp"],
+  ["distributor", "Distributor / Wholesaler", "Supply retailers in bulk"],
+  ["supplier", "Independent Supplier", "Source parts on request"],
+  ["mobile", "Mobile Service Provider", "Visit customers for repairs"],
+  [
+    "individual",
+    "Individual Service Provider",
+    "Work independently as a chauffeur",
+  ],
+  [
+    "garage",
+    "Automotive Service Business / Garage",
+    "Run a workshop or service centre",
+  ],
+] as const;
+export const days = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+export type Hours = {
+  day: string;
+  open: boolean;
+  opens: string;
+  closes: string;
+}[];
 export type BusinessApplication = {
+  premises: boolean;
+  country: string;
+  address: string;
+  whatsapp: string;
+  samePhone: boolean;
+  website: string;
+  delivery: boolean;
+  coverage: string;
+  hours: Hours | null;
   type: string;
   name: string;
   description: string;
@@ -19,6 +60,15 @@ export type BusinessApplication = {
 };
 export function emptyBusinessApplication(): BusinessApplication {
   return {
+    premises: false,
+    country: "Malawi",
+    address: "",
+    whatsapp: "",
+    samePhone: false,
+    website: "",
+    delivery: false,
+    coverage: "",
+    hours: null,
     type: "",
     name: "",
     description: "",
@@ -27,72 +77,87 @@ export function emptyBusinessApplication(): BusinessApplication {
     contactName: "",
     phone: "",
     email: "",
-    offerings: [{ id: "service-1", category: "", description: "", price: "" }],
+    offerings: [],
   };
 }
 export const businessSteps = [
-  "Business type",
-  "Business details",
-  "Services",
-  "Photos",
-  "Contact details",
-  "Review",
+  "Business information",
+  "Type & categories",
+  "Photos & submit",
 ];
-export function businessErrors(draft: BusinessApplication, step: number) {
+export function businessErrors(d: BusinessApplication, step: number) {
   const errors: Record<string, string> = {};
-  const check = (name: string, error: string) => {
-    if (error) errors[name] = error;
-  };
-  if (step === 0 && !["shop", "mobile"].includes(draft.type))
-    errors["type"] = "Choose a shop or independent/mobile provider.";
-  if (step === 1) {
-    check("name", required(draft.name, "Business name"));
-    check(
-      "description",
-      required(draft.description, "Business description", 10),
-    );
-    check("location", required(draft.location, "Base location"));
-    if (draft.type === "mobile")
-      check("areas", required(draft.areas, "Service areas"));
+  if (step === 0) {
+    Object.assign(errors, contactErrors(d));
+    if (!d.email.trim()) delete errors["email"];
+    for (const k of ["name", "description", "location"] as const) {
+      const error = required(
+        d[k],
+        {
+          name: "Business name",
+          description: "Description",
+          location: "City or district",
+        }[k],
+        k === "description" ? 10 : 1,
+      );
+      if (error) errors[k] = error;
+    }
+    if (d.premises && !d.address.trim())
+      errors["address"] = "Enter the street address.";
+    if (!d.premises && !d.areas.replace(/[,\s]/g, ""))
+      errors["areas"] = "Enter your operating area.";
+    const areas = d.areas
+      .split(/[,\n]/)
+      .map((a) => a.trim())
+      .filter(Boolean);
+    if (areas.length > 20 || areas.some((a) => a.length > 120))
+      errors["areas"] = "Enter up to 20 areas of up to 120 characters each.";
+    if (
+      !d.samePhone &&
+      d.whatsapp.trim() &&
+      contactErrors({ ...d, phone: d.whatsapp })["phone"]
+    )
+      errors["whatsapp"] = "Enter a valid WhatsApp number.";
+    if (
+      d.website.trim() &&
+      (!/^https?:\/\//i.test(d.website.trim()) ||
+        !URL.canParse(d.website.trim()))
+    )
+      errors["website"] =
+        "Enter a full link starting with https:// or http://.";
+    for (const h of d.hours ?? [])
+      if (h.open && (!h.opens || !h.closes || h.opens >= h.closes))
+        errors[h.day] = "Enter both times, with closing after opening.";
   }
-  if (step === 2) {
-    if (!draft.offerings.length)
-      errors["offerings"] = "Add at least one service.";
-    draft.offerings.forEach((service, index) => {
-      if (!categories.some(([slug]) => slug === service.category))
-        errors[`services.${index}.category`] = "Choose a service category.";
-      check(
-        `services.${index}.description`,
-        required(service.description, "Service description", 10),
-      );
-      check(
-        `services.${index}.price`,
-        wholeNumber(service.price, "Advertised price"),
-      );
+  if (step === 1) {
+    if (!types.some(([key]) => key === d.type))
+      errors["type"] = "Choose one business type.";
+    if (
+      d.premises &&
+      ["online", "individual", "mobile"].includes(d.type) &&
+      !d.areas.replace(/[,\s]/g, "")
+    )
+      errors["areas"] = "Enter your operating area.";
+    if (
+      !d.offerings.length ||
+      d.offerings.some((o) => !categories.some(([key]) => key === o.category))
+    )
+      errors["offerings"] = "Choose at least one category.";
+    d.offerings.forEach((o, i) => {
+      const error = wholeNumber(o.price, "Starting price");
+      if (error) errors["price" + i] = error;
     });
   }
-  if (step === 4) return contactErrors(draft);
   return errors;
 }
-const rates: Record<string, number> = {
-  mechanics: 20000,
-  garages: 50000,
-  "auto-electricians": 20000,
-  diagnostics: 20000,
-  "body-repair": 50000,
-  tyres: 50000,
-  batteries: 50000,
-  "air-conditioning": 20000,
-};
 export function businessFeeRows(draft: BusinessApplication) {
   const rows =
     draft.type === "shop" ? [{ label: "Auto shops", amount: 50000 }] : [];
   for (const category of new Set(
     draft.offerings.map((service) => service.category),
   )) {
-    const amount = rates[category];
-    const label = categories.find(([slug]) => slug === category)?.[1];
-    if (amount && label) rows.push({ label, amount });
+    const row = categories.find(([slug]) => slug === category);
+    if (row) rows.push({ label: row[1], amount: row[2] });
   }
   return rows;
 }
