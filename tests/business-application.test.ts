@@ -1,3 +1,4 @@
+import {categoryLinks} from "../src/lib/marketplace";
 import { restoreServiceDraft, serviceDraft } from "../src/lib/service-draft";
 import { it, expect } from "vitest";
 import {
@@ -93,4 +94,12 @@ it("restores legacy shop drafts with location and no invented hours", () => {
     country: "Malawi",
   });
   expect(draft.offerings[0]?.price).toBe("0");
+});
+
+it("lists each category once in three navigation groups", () => {
+  const links = categoryLinks("/providers");
+  expect(links).toHaveLength(18);
+  expect(new Set(links.map(l=>l.group)).size).toBe(3);
+  expect(links.filter(l=>l.label==="Car wash")).toHaveLength(1);
+  expect(links.some(l=>/detailing|roadside/.test(l.href))).toBe(false);
 });

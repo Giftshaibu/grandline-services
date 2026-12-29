@@ -14,8 +14,11 @@ export const marketplaceLinks = [
 export const productName: string = "Auto Services & Suppliers";
 export const searchDestination = "/providers";
 
-export function categoryLinks(href: string): { href: string; label: string }[] {
-  return categories.map(([slug, label]) => ({
+export function categoryLinks(href: string) {
+  return categories.map(([slug, label, , kind]) => ({
+    group: kind === "product" ? "Products & supplies"
+      : ["tyres", "batteries", "car-wash", "chauffeur", "mobile-mechanics"].includes(slug)
+        ? "Care & transport" : "Workshop services",
     href: `${href}?category=${encodeURIComponent(slug)}`,
     label,
   }));
