@@ -1,3 +1,4 @@
+import { listingLocation } from "@grandline/ui/location";
 import {
   DraftBusinessField,
   DraftController,
@@ -50,7 +51,7 @@ export function BusinessApplicationFlow() {
       }}
     >
       <ApplicationWizard
-        title="List your business"
+        title="Get listed"
         steps={businessSteps}
         validateStep={(step) => businessErrors(draft, step)}
         onReset={() => {
@@ -91,7 +92,7 @@ export function BusinessApplicationFlow() {
                     "Location",
                     [
                       draft.premises && draft.address,
-                      draft.location,
+                      listingLocation(draft.location, draft.region),
                       draft.country,
                     ]
                       .filter(Boolean)

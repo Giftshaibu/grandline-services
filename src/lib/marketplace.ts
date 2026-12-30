@@ -1,5 +1,7 @@
 import { categories } from "./categories";
 export const marketplaceLinks = [
+  {href:"/businesses",label:"Businesses",description:"Browse a business and its catalogue"},
+  { href: "/products", label: "Products & services", description: "Browse individual products and services" },
   {
     href: "/shops",
     label: "Shops",
@@ -12,19 +14,19 @@ export const marketplaceLinks = [
   },
 ] as const;
 export const productName: string = "Auto Services & Suppliers";
-export const searchDestination = "/providers";
+export const searchDestination = "/products";
 
-export function categoryLinks(href: string) {
+export function categoryLinks(_href: string) {
   return categories.map(([slug, label, , kind]) => ({
     group: kind === "product" ? "Products & supplies"
       : ["tyres", "batteries", "car-wash", "chauffeur", "mobile-mechanics"].includes(slug)
         ? "Care & transport" : "Workshop services",
-    href: `${href}?category=${encodeURIComponent(slug)}`,
+    href: `/products?type=${kind}&category=${encodeURIComponent(slug)}`,
     label,
   }));
 }
 
 export const listingAction = {
   href: "/list-your-business",
-  label: "List your business",
+  label: "Get listed",
 } as const;

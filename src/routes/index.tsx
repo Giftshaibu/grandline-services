@@ -1,3 +1,5 @@
+import { HomeItems } from "../components/home-items";
+import { loadHomeItems } from "../lib/home-items";
 import { HomeCatalogue } from "../components/home-catalogue";
 import { SectionHeading } from "@grandline/ui";
 import { loadHomeCatalogue } from "../lib/home-catalogue";
@@ -8,7 +10,7 @@ import { MarketplaceHero } from "../components/marketplace-hero";
 import { Search } from "../components/search";
 import { categories, groups } from "../lib/categories";
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => loadHomeCatalogue(context.queryClient),
+  loader: async ({ context }) => { const [catalogue, items] = await Promise.all([loadHomeCatalogue(context.queryClient), loadHomeItems(context.queryClient)]); return {catalogue, items}; },
   component: Home,
 });
 function Home() {
@@ -27,9 +29,9 @@ function Home() {
       </MarketplaceHero>
       <section className="wrap section">
         <h2>What does your vehicle need?</h2>
-        <Search
+        <Search label="Search products & services"
           onSearch={(search) => {
-            void navigate({ to: "/providers", search });
+            void navigate({ to: "/products", search });
           }}
         />
         <SectionHeading
@@ -46,8 +48,8 @@ function Home() {
                   <Link
                     key={slug}
                     className="category-link"
-                    to="/providers"
-                    search={{ category: slug }}
+                    to="/products"
+                    search={{ category: slug, type: group === "product" ? "product" : "service" }}
                   >
                     {name}
                   </Link>
@@ -56,7 +58,8 @@ function Home() {
           </section>
         ))}
       </section>
-      <HomeCatalogue initial={initial} />
+      <HomeItems initial={initial.items} />
+      <HomeCatalogue initial={initial.catalogue} />
       <EcosystemDiscovery />
       <div className="wrap">
         <ListingCallout />

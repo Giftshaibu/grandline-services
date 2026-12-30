@@ -1,0 +1,77 @@
+# Services mirror ledger
+
+## 25 December 2026 release
+
+Auto Hub b058619 on codex/unified-live-submissions, Services e8eb9f1 and Mobility 4db9145 on design/mirror-auto-hub. All three vendor copies of @grandline/ui 0.10.0 have SHA-256 28eb1e6e6607d0ce2e6d723a3265e8828f29328d4079ec22ebb9483628163f01.
+
+[Guest comparison index](../../../.grandline-implementation-buffer/task8-visual-evidence/live/README.md) · [Task 8 report](../../../.grandline-implementation-buffer/codex-task-8-report.md) · [Binding directive](../../../.grandline-implementation-buffer/GRANDLINE_DESIGN_ENFORCEMENT.md)
+
+Evidence links use the sibling implementation buffer in the review workspace. Live means a production guest capture at 360, 390, 768 and 1280 CSS px. Inline examples use 360 unless indicated. Earlier before/after captures are local or fixture evidence at their recorded sizes. Source review means the route is wired but visual parity remains unverified. No authenticated production checks or writes.
+
+## Routes
+
+Paths correspond to src/routes, with index files for collections and $slug files for details. Auto references use grandline-auto-hub/src/routes, src/components/site or src/features/{account,staff}/components. Shared exports live in grandline-auto-hub/packages/ui/src. Search parameters, access checks and mutations remain application-owned.
+
+| Target | Auto Hub reference | Shared composition and adapter | Evidence and scope |
+|---|---|---|---|
+| `__root` | All routes · site/header, footer, search-overlay | MarketplaceShell via components/shell.tsx · product navigation, account and search | G-S07 live · [auto menu](../../../.grandline-implementation-buffer/task8-visual-evidence/live/auto-360-menu.png) / [services menu](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-menu.png) · [auto footer](../../../.grandline-implementation-buffer/task8-visual-evidence/live/auto-360-footer.png) / [services footer](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-footer.png) |
+| `/` | / · routes/index, VehicleRail | SectionHeading, ManagedSiteImage hero, CatalogueCard · home-catalogue | G-S01/02 · [auto home](../../../.grandline-implementation-buffer/task8-visual-evidence/live/auto-360-home.png) / [services home](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-home.png) · shop and provider sections |
+| `/providers` | /vehicles · vehicles.index, search and catalogue | CatalogueCard via ProviderCard · service categories, filters and paging | G-S02 live · [auto browse](../../../.grandline-implementation-buffer/task8-visual-evidence/live/auto-360-browse.png) / [services browse](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-browse.png) |
+| `/providers/$slug` | /vehicles/$slug · vehicles.$slug, ReservationDialog | ListingGallery, DetailLayout, DetailFacts and ActionDialog · provider profile, permitted enquiry | G-S03/04 live layout · [auto detail](../../../.grandline-implementation-buffer/task8-visual-evidence/live/auto-360-detail.png) / [services detail](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-detail.png) |
+| `/shops` | /parts · parts.index, search and catalogue | CatalogueCard via ShopCard · shop stock, filters and paging | G-S01 source · [services home](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-home.png) |
+| `/shops/$slug` | /parts/$slug · parts.$slug, PartEnquiryDialog | ListingGallery, DetailLayout, DetailFacts · ShopProfile and stock | G-S03 source review · no live capture |
+| `/list-your-business` | /sell · site/seller-flow, /sell/part · sell-part-flow | ListingLayout, Field, Button · application-wizard and live-application-actions keep draft state across steps | G-F01 steps 1–6 live · [auto step1](../../../.grandline-implementation-buffer/task8-visual-evidence/live/auto-360-step1.png) / [services step1](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-step1.png) · [auto step6](../../../.grandline-implementation-buffer/task8-visual-evidence/live/auto-360-step6.png) / [services step6](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-step6.png) |
+| `/my-businesses` | /account · account-shell, listing-card | AccountTabs · business-dashboard retains owner listings, billing, inboxes and resume | Owner scope · source and [workspace tests](../../tests/business-workspace.test.tsx) only |
+| `/staff` | /staff and /staff/submissions · staff-workspace, staff-submission-review | StaffWorkspace, RecordRow · staff-shell and staff-applications keep filters, roles and decisions | G-S05/06 fixtures · [after overview](../../../.grandline-implementation-buffer/task4-visual-evidence/after/auto-hub-390-overview.png) / [after overview](../../../.grandline-implementation-buffer/task6-visual-evidence/after/services-390-overview.png) · [after detail](../../../.grandline-implementation-buffer/task6-visual-evidence/after/services-390-detail.png) |
+| `/contact` | /contact · SimplePage | GrandlineContactDetails and MarketplaceShell · product contacts | G-S07 source review only |
+
+## Issue and reviewer history
+
+The history spans both products. Shipped records implementation in the release, with verification limited to the linked evidence. Earlier captures document intermediate changes, including the queue actions superseded by Q. No missing before state has been reconstructed.
+
+| ID | Status | Change or remaining question | Evidence |
+|---|---|---|---|
+| G-S01 | Shipped | Services shop cards use a media slot and normal grid width. No full-row text box. | [services home](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-1280-home.png) |
+| G-S02 | Shipped | Linked catalogue titles replace repeated View buttons. The heading keeps its section link. | [services browse](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-browse.png) / [auto browse](../../../.grandline-implementation-buffer/task8-visual-evidence/live/auto-360-browse.png) |
+| G-S03 | Shipped | Gallery, named Maximise control and grouped facts replace duplicate Expertise text. | [services detail](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-detail.png) / [Task 2](../../../.grandline-implementation-buffer/codex-task-2-report.md) |
+| G-S04 | Shipped | Enquire opens a contextual dialog. Unavailable records omit the form. Submission was outside this audit. | [after public-detail](../../../.grandline-implementation-buffer/task6-visual-evidence/after/services-390-public-detail.png) / [Task 1](../../../.grandline-implementation-buffer/codex-task-1-report.md) |
+| G-S05 | Shipped | Staff preview uses one destination and human status. Decision wording moved to the record. | [after overview](../../../.grandline-implementation-buffer/task4-visual-evidence/after/services-390-overview.png) / [after queue](../../../.grandline-implementation-buffer/task6-visual-evidence/after/services-390-queue.png) |
+| G-S06 | Shipped | Short enquiry empty state replaces preview limits, timezone and booking boilerplate. | [after overview](../../../.grandline-implementation-buffer/task6-visual-evidence/after/services-390-overview.png) |
+| G-S07 | Shipped, review | Shared header, search, menu and footer replace local chrome. Phone account width remains open. | [before home](../../../.grandline-implementation-buffer/task6-visual-evidence/before/services-390-home.png) / [auto home](../../../.grandline-implementation-buffer/task8-visual-evidence/live/auto-360-home.png) / [services home](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-home.png) / [Task 6](../../../.grandline-implementation-buffer/codex-task-6-report.md) |
+| G-F01 | Shipped | One caption replaces the persistent draft panel. Business, photos and phone consent belong on steps 1, 4 and 5. Review holds fees and the gated submission action. | [services step4](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-step4.png) / [services step5](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-step5.png) / [wizard tests](../../tests/wizard-policy.test.tsx) |
+| G-M01 | Shipped, review | Mobility uses the shared shell, cards, wizard and workspace. Category imagery and populated live detail remain open. | [mobility home](../../../.grandline-implementation-buffer/task8-visual-evidence/live/mobility-1280-home.png) / [after public-detail](../../../.grandline-implementation-buffer/task6-visual-evidence/after/mobility-390-public-detail.png) |
+| A | Shipped | One listing heading with space above the layout. | [before](../../../.grandline-implementation-buffer/task1-visual-evidence/before/services-list-390.png) / [services step1](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-step1.png) |
+| B | Shipped | Mobility warns only on a type change that risks data loss. This covered Task 3. | [mobility step1](../../../.grandline-implementation-buffer/task8-visual-evidence/live/mobility-360-step1.png) / [Task 1](../../../.grandline-implementation-buffer/codex-task-1-report.md) |
+| C | Shipped | Mobility heading clears the first category row. | [mobility home](../../../.grandline-implementation-buffer/task8-visual-evidence/live/mobility-390-home.png) |
+| D | Shipped | Section link stays alongside its heading. | [Task 1](../../../.grandline-implementation-buffer/codex-task-1-report.md) / [services home](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-home.png) |
+| E | Shipped, review | Target Back and Continue are equal peers. Clear form is quiet. Auto stacks these controls on phones. | [auto step2](../../../.grandline-implementation-buffer/task8-visual-evidence/live/auto-360-step2.png) / [services step2](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-step2.png) |
+| F | Shipped | One notice and retry when all Mobility queries are unavailable. | [Task 2](../../../.grandline-implementation-buffer/codex-task-2-report.md) |
+| G | Shipped | Home listing callout stays inside the page gutters. | [measurements](../../../.grandline-implementation-buffer/task2-visual-evidence/targets.json) |
+| H | Shipped | Services removed the identity and premises helper. | [services step1](../../../.grandline-implementation-buffer/task8-visual-evidence/live/services-360-step1.png) |
+| I | Shipped | Typed deletion sits after history. | [after detail](../../../.grandline-implementation-buffer/task5-visual-evidence/after/services-1280-detail.png) |
+| J | Shipped | Edit moved to record actions. Photos have a gallery or an empty line. | [after detail](../../../.grandline-implementation-buffer/task5-visual-evidence/after/services-390-detail.png) |
+| K | Shipped | Quiet Back preserves filters. Refresh has an accessible name. | [after filtered-queue](../../../.grandline-implementation-buffer/task5-visual-evidence/after/services-1280-filtered-queue.png) / [Task 5](../../../.grandline-implementation-buffer/codex-task-5-report.md) |
+| L | Shipped | Secondary force approval matches decision height and keeps permission checks. | [after detail](../../../.grandline-implementation-buffer/task5-visual-evidence/after/services-1280-detail.png) / [Task 5](../../../.grandline-implementation-buffer/codex-task-5-report.md) |
+| M | Shipped | Mobility uses compact ride decisions with cancellation last. | [after quote](../../../.grandline-implementation-buffer/task5-visual-evidence/after/mobility-1280-quote.png) |
+| N | Unassigned | No N item appears in the reviewer sequence. Confirm whether a separate brief exists. | [M, O and P brief](../../../.grandline-implementation-buffer/codex-task-5-review.txt) |
+| O | Shipped | Queue heading duplication removed. Refresh and paging are compact. Offline payment appears in ride detail. | [Task 5](../../../.grandline-implementation-buffer/codex-task-5-report.md) / [after queue](../../../.grandline-implementation-buffer/task5-visual-evidence/after/services-1280-queue.png) |
+| P | Shipped | Mobility reset reads New journey. | [after taxi](../../../.grandline-implementation-buffer/task5-visual-evidence/after/mobility-390-taxi.png) |
+| Q | Shipped | Queue links open one record. Delete stays in detail. | [before queue](../../../.grandline-implementation-buffer/task6-visual-evidence/before/services-390-queue.png) / [after queue](../../../.grandline-implementation-buffer/task6-visual-evidence/after/services-390-queue.png) |
+| R | Shipped | Mobility Bookings uses AccountTabs. Services has only enquiries. | [after bookings](../../../.grandline-implementation-buffer/task6-visual-evidence/after/mobility-390-bookings.png) |
+| S | Shipped | No repeated name, slug or publication line in the record. | [after detail](../../../.grandline-implementation-buffer/task6-visual-evidence/after/services-390-detail.png) |
+| T | Shipped | Staff workspace fills the viewport. | [after overview](../../../.grandline-implementation-buffer/task6-visual-evidence/after/services-390-overview.png) / [Task 6](../../../.grandline-implementation-buffer/codex-task-6-report.md) |
+
+## Verification and open work
+
+- [Task 7 checks](../../../.grandline-implementation-buffer/task7-checks/results.jsonl) cover target typecheck, lint, Vitest and build. Services recorded 101 unit tests and 31 browser passes with 1 skip. See [unit output](../../../.grandline-implementation-buffer/task7-verify/grandline-services-test.log) and [browser output](../../../.grandline-implementation-buffer/task7-checks/services-pw.log). These are historical runs.
+- P1 · Mobility shows seven ink-only category links. Bind the existing managed hero slots to the six categories, supply approved images and decide the Bike pickups artwork. Recheck a populated Mobility profile when public stock exists. See the Task 8 report for the DOM and API evidence.
+- P2 · At 360 and 390, the header account button is 36 × 44. Give it a 44 px minimum width and retest all three headers. Services Remove service 1 is 89 × 32. Increase its hit area. Review the target mobile button row against Auto’s stacked footer before accepting E as exact parity.
+- The read-only run encountered API throttling, expected missing-record responses and errors from blocked Clerk POSTs. A clean console is unverified. Repeat guest checks at normal traffic levels and use authorized fixtures for draft persistence, consent, fees, enquiry receipts, ownership and staff actions. Auto’s earlier lint failure remains separate.
+
+## 29 December 2026 · Auto Services & Suppliers
+
+The Services wizard keeps the shared listing layout, fields, review sections, fee guidance and photo controls. The three stages are business information, type and categories, and photos and submission. On narrow screens the progress indicator shows the active label and preserves the other labels for screen readers. Mobility retains its existing wizard.
+
+The Services directory groups 13 service and 7 product categories. A business can appear in several filters with one profile. Only physical shops appear in the shop catalogue. Eligible listings still publish during review. Contact consent covers the phone and WhatsApp numbers together.
+
+[Wizard captures at 360, 390 and 1280 pixels](../../../.grandline-implementation-buffer/listing-evidence/) use a local browser fixture and make no submissions.

@@ -4,7 +4,7 @@ import { BusinessApplicationFlow } from "../components/business-application";
 export const Route = createFileRoute("/list-your-business")({
   head: () => ({
     meta: [
-      { title: "List your business — Auto Services & Suppliers" },
+      { title: "Get listed — Auto Services & Suppliers" },
       {
         name: "description",
         content: liveServices

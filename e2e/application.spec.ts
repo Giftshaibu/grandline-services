@@ -63,7 +63,8 @@ for (const [type, category, premises] of [
     await expect(page.getByLabel("Business or provider name")).toBeFocused();
     if (premises) {
       await page.getByLabel("Do customers visit").selectOption("yes");
-      await page.getByLabel("Street address").fill("Main Street");
+      await expect(page.getByLabel("Street address (optional)")).toBeVisible();
+      await page.getByRole("combobox", { name: "Region", exact: true }).selectOption("Central");
     } else await expect(page.getByLabel("Street address")).toHaveCount(0);
     await page.getByLabel("Business or provider name").fill("Example business");
     await page
@@ -78,6 +79,7 @@ for (const [type, category, premises] of [
       await page.getByLabel("Monday open", { exact: true }).check();
       await page.getByLabel("Monday opens").fill("08:00");
       await page.getByLabel("Monday closes").fill("17:00");
+      await expect(page.getByText("Please stay on this page until your photos finish uploading.")).toBeVisible();
       await page.getByLabel("Choose photos").setInputFiles(photo);
     }
     await capture(1);
@@ -150,12 +152,12 @@ test("application is disabled without JavaScript and mobile navigation links to 
     await page.getByRole("button", { name: "Open menu", exact: true }).click();
     await page
       .getByRole("navigation", { name: "Mobile navigation" })
-      .getByRole("link", { name: /List your business/ })
+      .getByRole("link", { name: /Get listed/ })
       .click();
   } else
     await page
       .locator("header")
-      .getByRole("link", { name: "List your business", exact: true })
+      .getByRole("link", { name: "Get listed", exact: true })
       .click();
   await expect(page).toHaveURL(/list-your-business/);
 });

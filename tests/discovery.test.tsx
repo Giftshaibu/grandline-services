@@ -10,11 +10,12 @@ it("submits normalized criteria without claiming provider results", () => {
   fireEvent.change(screen.getByLabelText("Product or service"), {
     target: { value: " engine " },
   });
+  fireEvent.change(screen.getByLabelText("Region"), { target: { value: "Northern" } });
   fireEvent.change(screen.getByLabelText("Location"), {
     target: { value: "Mzuzu" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Find providers" }));
-  expect(submit).toHaveBeenCalledWith({ q: "engine", location: "Mzuzu" });
+  expect(submit).toHaveBeenCalledWith({ q: "engine", region: "Northern", location: "Mzuzu" });
 });
 it("renders only supplied provider facts and a real profile address", () => {
   render(<ProviderCard entry={entrySchema.parse(entry)} />);
@@ -42,7 +43,7 @@ it("groups product and service filters and submits the chosen slug", () => {
   expect(
     screen.getByRole("group", { name: "Automotive products" }),
   ).toHaveTextContent("Oils");
-  fireEvent.change(screen.getByRole("combobox"), {
+  fireEvent.change(screen.getByRole("combobox", { name: "Business category" }), {
     target: { value: "oils-lubricants" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Find providers" }));

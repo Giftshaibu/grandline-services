@@ -1,3 +1,4 @@
+import { StaffBusinesses, StaffAudit } from "./staff-businesses";
 import { RecordHeader, RecordRefresh, RecordRow } from "@grandline/ui";
 import { Link, useBlocker } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -52,7 +53,9 @@ export function Workspace({ session }: { session: Session }) {
       {search.section === "overview" && (
         <StaffOverview session={session} product="services" />
       )}
-      {search.section === "providers" && <StaffQueue session={session} />}
+      {(search.section === "providers" || search.section === "listings") && <StaffQueue session={session} />}
+      {(search.section === "businesses" || search.section === "billing") && <StaffBusinesses session={session} product="services" billing={search.section === "billing"}/>}
+      {search.section === "audit" && <StaffAudit session={session} product="services"/>}
       {(search.section === "requests" || search.section === "bookings") && (
         <StaffEnquiries session={session} product="services" />
       )}
@@ -77,7 +80,7 @@ function StaffQueue({ session }: { session: Session }) {
   const { search, update } = useStaffNavigation();
   const client = useQueryClient();
   const status =
-    providerStatuses.find((value) => value === search.status) ?? "pending";
+    providerStatuses.find((value) => value === search.status) ?? (search.businessId ? "all" : "pending");
   const [editing, setEditing] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -105,11 +108,11 @@ function StaffQueue({ session }: { session: Session }) {
       session.scope,
       "services",
       status,
-      search.cursor,
+      search.cursor, search.businessId, search.q,
     ],
     queryFn: () =>
       businessRequest(
-        `/staff/services/applications?status=${status}${search.cursor ? `&cursor=${encodeURIComponent(search.cursor)}` : ""}`,
+        `/staff/services/applications?status=${status}${search.businessId ? `&businessId=${encodeURIComponent(search.businessId)}` : ""}${search.q ? `&q=${encodeURIComponent(search.q)}` : ""}${search.cursor ? `&cursor=${encodeURIComponent(search.cursor)}` : ""}`,
         applicationPage,
         session.getToken,
       ),
@@ -132,13 +135,7 @@ function StaffQueue({ session }: { session: Session }) {
   });
   const selected = detail.isError ? null : (detail.data?.application ?? null);
   const ready = !detail.isFetching;
-  const items =
-    queue.data?.items.filter((item) =>
-      [item.payload["name"], item.slug, item.id]
-        .join(" ")
-        .toLowerCase()
-        .includes((search.q ?? "").toLowerCase()),
-    ) ?? [];
+  const items = queue.data?.items ?? [];
   const cursor = queue.data?.nextCursor;
   function setSelected(value: SavedApplication | null) {
     if (!value) update({ record: undefined });

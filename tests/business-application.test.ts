@@ -72,6 +72,12 @@ it.each([
   expect(draft.hours).toBeNull();
   expect(draft.offerings[0]?.category).toBe(category);
 });
+it("round trips a location without a street address", () => {
+  const source = { ...emptyBusinessApplication(), type: "shop", premises: true, region: "Central", location: "Area 25" };
+  const saved = serviceDraft(source, false);
+  expect(saved.location).toBe("Area 25, Central Region");
+  expect(restoreServiceDraft(saved).draft).toMatchObject({ location: "Area 25", region: "Central", address: "" });
+});
 it("restores legacy shop drafts with location and no invented hours", () => {
   const saved = {
     type: "shop",

@@ -33,29 +33,6 @@ function ShopDetail() {
     : undefined;
   const shop = sample ?? (query.data?.state === "ready" ? query.data.data : undefined);
   const enquiry = useEnquiry(sample ? undefined : shop?.id);
-  const contact = shop && (
-    <>
-      {enquiry.button}
-      {shop.contact.phone && (
-        <a className="button secondary" href={`tel:${shop.contact.phone}`}>
-          Call
-        </a>
-      )}
-      {shop.contact.whatsapp && (
-        <a
-          className="button secondary"
-          href={`https://wa.me/${shop.contact.whatsapp.replace(/\D/g, "")}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          WhatsApp
-        </a>
-      )}
-    </>
-  );
-  const hasActions =
-    !!shop &&
-    (enquiry.available || !!shop.contact.phone || !!shop.contact.whatsapp);
   return (
     <div className="wrap">
       {sample && <SampleNotice />}
@@ -65,7 +42,7 @@ function ShopDetail() {
         <a href="/shops">Shops</a>
       </nav>
       {shop ? (
-        <ShopProfile shop={shop} actions={hasActions ? contact : undefined} />
+        <ShopProfile shop={shop} actions={enquiry.button} />
       ) : (
         <Availability
           result={

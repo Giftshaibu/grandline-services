@@ -116,7 +116,7 @@ describe("staff workspace", () => {
     expect(row.querySelector(".staff-reference")).toBeNull();
     for (const reference of within(row).queryAllByText(id))
       expect(reference).not.toBeVisible();
-    expect(screen.getByRole("button", { name: "Providers" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Listings" })).toHaveAttribute("aria-current", "page");
     expect(screen.queryByText(/Approval does not publish/)).not.toBeInTheDocument();
     fireEvent.click(review);
     const approve = await screen.findByRole("button", { name: "Approve application" });
@@ -210,7 +210,7 @@ describe("staff workspace", () => {
     const navs = await screen.findAllByRole("navigation", {
       name: "Staff workspace",
     });
-    fireEvent.click(within(navs[0]!).getByRole("button", { name: "Settings" }));
+    fireEvent.click(within(navs[0]!).getByRole("button", { name: "Site images & settings" }));
     expect(
       await screen.findByRole("heading", { name: "Notification delivery" }),
     ).toBeVisible();

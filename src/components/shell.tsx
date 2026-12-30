@@ -23,7 +23,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         menuAccount={clerkKey ? <AccountControl /> : null}
         ownerLink={
           liveServices
-            ? { href: "/my-businesses", label: "My listings" }
+            ? { href: "/my-businesses", label: "My businesses" }
             : undefined
         }
 

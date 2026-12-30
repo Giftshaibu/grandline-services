@@ -1,6 +1,9 @@
+import { listingLocation, splitLocation } from "@grandline/ui/location";
 import { z } from "zod";
 import type { BusinessApplication } from "./business-application";
+import { catalogueItemSchema } from "./catalogue-types";
 const normalized = z.object({
+  item: catalogueItemSchema.optional(),
   premises: z.boolean().optional(),
   country: z.string().default("Malawi"),
   address: z.string().default(""),
@@ -42,6 +45,8 @@ export function serviceDraft(
 ) {
   return normalized.parse({
     ...draft,
+    ...(draft.item ? { item: { ...draft.item, price: draft.item.price.trim() ? Number(draft.item.price.replaceAll(",", "")) : null, packSize: draft.item.packSize.trim() ? Number(draft.item.packSize) : null } } : {}),
+    location: listingLocation(draft.location, draft.region),
     address: draft.premises ? draft.address : "",
     coverage: draft.delivery ? draft.coverage : "",
     whatsapp: draft.samePhone ? draft.phone : draft.whatsapp,
@@ -60,6 +65,7 @@ export function serviceDraft(
 export function restoreServiceDraft(input: unknown) {
   const value = normalized.parse(input);
   const draft: BusinessApplication = {
+    ...(value.item ? { item: { ...value.item, price: value.item.price === null ? "" : String(value.item.price), packSize: value.item.packSize === null ? "" : String(value.item.packSize) } } : {}),
     type: value.type,
     premises: value.premises ?? value.type === "shop",
     address:
@@ -76,7 +82,8 @@ export function restoreServiceDraft(input: unknown) {
     hours: value.hours,
     name: value.name,
     description: value.description,
-    location: value.location,
+    region: splitLocation(value.location).region,
+    location: splitLocation(value.location).place,
     areas: value.serviceAreas.join(", "),
     contactName: value.contactName,
     phone: value.phone,

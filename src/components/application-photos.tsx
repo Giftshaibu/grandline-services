@@ -1,3 +1,4 @@
+import { PhotoUploadNote } from "@grandline/ui/photo-upload-progress";
 import { imagePolicy, validateSellerPhotos } from "@grandline/ui/photo-upload";
 import { ZoomableImage } from "@grandline/ui/images";
 import { useEffect, useState } from "react";
@@ -26,19 +27,22 @@ export function ApplicationPhotos({
   files,
   previews,
   onChange,
+  label = "Logo or business photos (optional)",
 }: {
   files: File[];
   previews: { name: string; url: string }[];
   onChange: (files: File[]) => void;
+  label?: string;
 }) {
   const [error, setError] = useState("");
   return (
     <div>
-      <h3>Logo or business photos (optional)</h3>
+      <h3>{label}</h3>
       <p className="muted">
         Up to eight JPEG, PNG or WebP images, originals up to 30 MiB. Files stay in
         this browser tab until you save your draft and photos.
       </p>
+      <PhotoUploadNote />
       <label className="photo-input">
         Choose photos
         <input

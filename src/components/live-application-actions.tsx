@@ -23,7 +23,7 @@ type DraftState =
   | { kind: "off" }
   | { kind: "loading" }
   | { kind: "signed-out" }
-  | ({ kind: "ready"; session: Session; dirty: boolean } & Saved);
+  | ({ kind: "ready"; session: Session; dirty: boolean; catalogueItem: boolean } & Saved);
 
 const DraftContext = createContext<DraftState>({ kind: "off" });
 export const useDraft = () => useContext(DraftContext);
@@ -93,6 +93,7 @@ function SessionController({
     <DraftContext.Provider
       value={{
         kind: "ready",
+        catalogueItem: !!draft.item,
         session,
         dirty: snapshot !== current,
         ...saved,
@@ -191,7 +192,7 @@ export function DraftButtons({ review, action = "all" }: {
           disabled={off}
           onClick={() => void state.execute(state.submit)}
         >
-          Submit Business Listing
+          {state.catalogueItem ? "Submit listing" : "Submit Business Listing"}
         </Button>
       )}
     </>
@@ -258,7 +259,7 @@ export function DraftFeedback() {
 }
 
 /** Existing-business association, shown in the business details step. */
-export function DraftBusinessField() {
+export function DraftBusinessField({ existingOnly = false }: { existingOnly?: boolean }) {
   const state = useDraft();
   const [requested, setRequested] = useState(false);
   const ready = state.kind === "ready" && state.ready;
@@ -281,7 +282,7 @@ export function DraftBusinessField() {
           Retry
         </Button>
       </p>
-    ) : null;
+    ) : existingOnly && requested && !state.busy ? <p>No businesses yet. <a href="/list-your-business">List your business</a> first.</p> : null;
   return (
     <label className="field">
       <span>Business</span>
@@ -290,7 +291,7 @@ export function DraftBusinessField() {
         disabled={state.busy}
         onChange={(event) => state.setBusinessId(event.target.value)}
       >
-        <option value="">New business</option>
+        <option value="">{existingOnly ? "Choose business" : "New business"}</option>
         {state.businesses.map((item) => (
           <option key={item.id} value={item.id}>
             {item.name}
@@ -339,17 +340,7 @@ export function DraftSavedPhotos() {
           ) : (
             <span>{item.originalFilename}</span>
           )}
-          <Button
-            type="button"
-            variant="text"
-            disabled={!editable || busy}
-            aria-label={`Remove ${item.originalFilename}`}
-            onClick={() =>
-              void execute((token) => removeSavedPhoto(token, item.id))
-            }
-          >
-            Remove
-          </Button>
+          {item.status === "uploaded" ? <><label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={state.selectedMedia.includes(item.id)} disabled={!editable||busy} onChange={event=>state.setSelectedMedia(event.target.checked?[...state.selectedMedia,item.id]:state.selectedMedia.filter(id=>id!==item.id))}/>Include photo{state.selectedMedia[0]===item.id?" · Cover":""}</label>{state.selectedMedia.includes(item.id)&&state.selectedMedia[0]!==item.id&&<Button type="button" variant="text" disabled={!editable||busy} onClick={()=>state.setSelectedMedia([item.id,...state.selectedMedia.filter(id=>id!==item.id)])}>Make cover</Button>}{state.selectedMedia.includes(item.id)&&<><Button type="button" variant="text" disabled={!editable||busy||state.selectedMedia.indexOf(item.id)===0} onClick={()=>{const ids=[...state.selectedMedia],index=ids.indexOf(item.id);[ids[index-1],ids[index]]=[ids[index]!,ids[index-1]!];state.setSelectedMedia(ids);}}>Move earlier</Button><Button type="button" variant="text" disabled={!editable||busy||state.selectedMedia.indexOf(item.id)===state.selectedMedia.length-1} onClick={()=>{const ids=[...state.selectedMedia],index=ids.indexOf(item.id);[ids[index],ids[index+1]]=[ids[index+1]!,ids[index]!];state.setSelectedMedia(ids);}}>Move later</Button></>}</> : <Button type="button" variant="text" disabled={!editable||busy} onClick={()=>void execute(token=>removeSavedPhoto(token,item.id))}>Remove incomplete upload</Button>}
         </li>
       ))}
     </ul>

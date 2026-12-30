@@ -1,3 +1,4 @@
+import { BusinessCatalogue } from "../components/business-catalogue";
 import { ListingGallery } from "@grandline/ui/images";
 import { sampleProviders } from "../lib/sample-catalogue";
 import { SampleNotice } from "../components/sample-notice";
@@ -6,8 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { directory } from "../lib/directory";
 import { Availability } from "../components/availability";
 import { useEnquiry } from "../components/enquiry";
-import { DetailLayout, DetailFacts } from "@grandline/ui";
-import { serviceLabel, types } from "../lib/business-application";
+import { MarketplaceDetail, Specifications, DetailSection, Description } from "@grandline/ui/marketplace-detail";
+import { types } from "../lib/business-application";
 export const Route = createFileRoute("/providers/$slug")({
   head: ({ params }) =>
     params.slug.startsWith("sample-")
@@ -61,55 +62,18 @@ function Profile() {
         />
       </section>
     );
-  const contact = (
-    <>
-      {entry.contact.phone && (
-        <a className="button secondary" href={`tel:${entry.contact.phone}`}>
-          Call
-        </a>
-      )}
-      {entry.contact.whatsapp && (
-        <a
-          className="button secondary"
-          href={`https://wa.me/${entry.contact.whatsapp.replace(/\D/g, "")}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          WhatsApp
-        </a>
-      )}
-    </>
-  );
-  const hasActions =
-    enquiry.available || !!entry.contact.phone || !!entry.contact.whatsapp;
   return (
     <div className="wrap">
       {sample && <SampleNotice />}
-      <DetailLayout
+      <MarketplaceDetail
         breadcrumb={breadcrumb}
         gallery={<ListingGallery images={entry.images} name={entry.name} />}
         status={entry.reviewStatus === "pending" ? "Pending review" : undefined}
         title={entry.name}
         meta={entry.location}
-        actions={
-          hasActions ? (
-            <>
-              {enquiry.button}
-              {contact}
-            </>
-          ) : undefined
-        }
-        mobileAction={
-          hasActions ? (
-            <>
-              {enquiry.button}
-              {contact}
-            </>
-          ) : undefined
-        }
+        contact={entry.contact} enquiry={enquiry.button}
       >
-        <DetailFacts
-          items={[
+        <Specifications groups={[{title:"Business details",items:[
             !!entry.type && [
               "Business type",
               types.find(([key]) => key === entry.type)?.[1] ?? entry.type,
@@ -138,37 +102,15 @@ function Profile() {
             ...(entry.operatingHours ?? []).map(
               (item) => [item.day, item.hours] as [string, string],
             ),
-          ]}
-        />
-        <p>{entry.description}</p>
-        <div className="category-list">
-          {(entry.services?.length
-            ? entry.services
-            : entry.categories.map((category) => ({
-                category,
-                description: "",
-                price: null,
-              }))
-          ).map((o, i) => (
-            <Link
-              className="category-link"
-              key={i}
-              to="/providers"
-              search={{ category: o.category }}
-            >
-              {serviceLabel(o.category)}
-              {o.description && " · " + o.description}
-              {o.price != null &&
-                " · From MK " + o.price.toLocaleString("en-MW")}
-            </Link>
-          ))}
-        </div>
+          ]}]}/>
+        <DetailSection title="About this business"><Description text={entry.description}/></DetailSection>
         {entry.website && (
           <a href={entry.website} target="_blank" rel="noopener noreferrer">
-            Website or social page ↗
+            Website or social page
           </a>
         )}
-      </DetailLayout>
+      </MarketplaceDetail>
+      {entry.businessSlug && <BusinessCatalogue slug={entry.businessSlug} />}
       {enquiry.dialog}
     </div>
   );

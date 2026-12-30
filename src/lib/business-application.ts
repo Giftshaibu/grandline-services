@@ -1,4 +1,6 @@
+import { listingLocation } from "@grandline/ui/location";
 import { categories } from "./categories";
+import type { CatalogueItemDraft } from "./catalogue-types";
 import { contactErrors, required, wholeNumber } from "./application-validation";
 export type ServiceOffering = {
   id: string;
@@ -39,6 +41,7 @@ export type Hours = {
   closes: string;
 }[];
 export type BusinessApplication = {
+  item?: CatalogueItemDraft;
   premises: boolean;
   country: string;
   address: string;
@@ -51,6 +54,7 @@ export type BusinessApplication = {
   type: string;
   name: string;
   description: string;
+  region: string;
   location: string;
   areas: string;
   contactName: string;
@@ -72,6 +76,7 @@ export function emptyBusinessApplication(): BusinessApplication {
     type: "",
     name: "",
     description: "",
+    region: "",
     location: "",
     areas: "",
     contactName: "",
@@ -102,10 +107,9 @@ export function businessErrors(d: BusinessApplication, step: number) {
       );
       if (error) errors[k] = error;
     }
-    if (d.premises && !d.address.trim())
-      errors["address"] = "Enter the street address.";
     if (!d.premises && !d.areas.replace(/[,\s]/g, ""))
       errors["areas"] = "Enter your operating area.";
+    if (listingLocation(d.location, d.region).length > 120) errors["location"] = "Shorten the location to fit the selected region.";
     const areas = d.areas
       .split(/[,\n]/)
       .map((a) => a.trim())

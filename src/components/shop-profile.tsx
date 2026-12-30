@@ -1,5 +1,9 @@
+import { BusinessCatalogue } from "./business-catalogue";
 import { ListingGallery } from "@grandline/ui/images";
-import { DetailFacts, DetailLayout } from "@grandline/ui";
+import { DetailFacts } from "@grandline/ui";
+import { MarketplaceDetail, IconFacts, DetailSection, Description, Specifications } from "@grandline/ui/marketplace-detail";
+import Location01Icon from "@hugeicons/core-free-icons/Location01Icon";
+import Store01Icon from "@hugeicons/core-free-icons/Store01Icon";
 import type { ReactNode } from "react";
 import { ShopStock } from "./shop-stock";
 import { liveServices } from "../lib/config";
@@ -14,21 +18,22 @@ export function ShopProfile({
 }) {
   const hub = ecosystem.find((item) => item.label === "Auto Hub")?.url;
   return (
-    <DetailLayout
+    <>
+    <MarketplaceDetail
       gallery={<ListingGallery images={shop.images} name={shop.name} />}
       status={shop.reviewStatus === "pending" ? "Pending review" : undefined}
       title={shop.name}
       meta={shop.location}
-      actions={actions}
-      mobileAction={actions}
+      contact={shop.contact}
+      enquiry={actions}
     >
-      <DetailFacts
-        items={[
+      <Specifications groups={[{title:"Business details",items:[
           !!shop.address && ["Address", shop.address],
           shop.delivery != null && [
             "Delivery",
             shop.delivery ? shop.coverage || "Available" : "Unavailable",
           ],
+          ...(shop.operatingHours ?? []).map(h=>[h.day,h.hours] as [string,string]),
           ...(shop.hours ?? []).map(
             (h) =>
               [h.day, h.open ? h.opens + " – " + h.closes : "Closed"] as [
@@ -40,12 +45,12 @@ export function ShopProfile({
             "Service areas",
             shop.serviceArea.join(", "),
           ],
-        ]}
-      />
-      <p>{shop.description}</p>
+        ]}]}/>
+      <IconFacts items={[{label:"Business",value:shop.name,icon:Store01Icon},{label:"Location",value:shop.location,icon:Location01Icon}]}/>
+      <DetailSection title="About this business"><Description text={shop.description}/></DetailSection>
       {shop.website && (
         <a href={shop.website} target="_blank" rel="noopener noreferrer">
-          Website or social page ↗
+          Website or social page
         </a>
       )}
       {shop.services.length > 0 && (
@@ -75,7 +80,9 @@ export function ShopProfile({
         <ShopParts hub={hub} />
       )}
       <ShopStock slug={shop.slug} kind="vehicles" />
-    </DetailLayout>
+    </MarketplaceDetail>
+    {liveServices && <BusinessCatalogue slug={shop.slug} />}
+    </>
   );
 }
 export function ShopParts({ hub }: { hub: string | undefined }) {

@@ -1,3 +1,4 @@
+import { RegionSelect } from "@grandline/ui/location";
 import { useContext } from "react";
 import {
   ApplicationField as Field,
@@ -84,8 +85,9 @@ export function BusinessApplicationFields({
             </Field>
           </div>
           {input("country", "Country", 100)}
-          {input("location", "City or district")}
-          {d.premises && input("address", "Street address", 300)}
+          <RegionSelect value={d.region} place={d.location} onChange={(region) => update({ region })} />
+          {input("location", "City or district", d.region ? 103 : 120)}
+          {d.premises && input("address", "Street address (optional)", 300)}
           {areas}
           {input("contactName", "Contact name")}
           {input("phone", "Phone", 30, "tel")}

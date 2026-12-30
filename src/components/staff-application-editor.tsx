@@ -1,3 +1,5 @@
+import { BusinessProfileEditor } from "./business-profile-editor";
+import { CatalogueItemFields } from "./catalogue-item-fields";
 import { PhotoUploadProgress } from "@grandline/ui/photo-upload-progress";
 import { imagePolicy, type PhotoProgress } from "@grandline/ui/photo-upload";
 import { useRef, useState } from "react";
@@ -100,6 +102,7 @@ export function StaffApplicationEditor({
       setBusy(false);
     }
   }
+  if(!draft.item)return <BusinessProfileEditor businessId={application.businessId} session={session} staff onSaved={()=>onSaved(application)}/>;
   return (
     <>
       <PhotoUploadProgress progress={photoProgress} />
@@ -110,7 +113,7 @@ export function StaffApplicationEditor({
             ? "Saving updates the public listing."
             : "Saving keeps the listing private."}
         </p>
-        {[0, 1].map((step) => (
+        {draft.item ? <CatalogueItemFields draft={draft} onChange={setDraft}/> : [0, 1].map((step) => (
           <BusinessApplicationFields
             key={step}
             step={step}
@@ -119,20 +122,20 @@ export function StaffApplicationEditor({
             update={(patch) => setDraft((current) => ({ ...current, ...patch }))}
           />
         ))}
-        <label>
+        {!draft.item && <label>
           <input
             type="checkbox"
             checked={publishPhone}
             onChange={(event) => setPublishPhone(event.target.checked)}
           />{" "}
           Show phone and WhatsApp numbers publicly
-        </label>
+        </label>}
         <div>
           <h4>Listing photos</h4>
           {application.media
             .filter((photo) => photo.status === "uploaded")
-            .map((photo) => (
-              <label key={photo.id}>
+            .map((photo) => { const coverLabel=photos[0] === photo.id ? "Cover photo" : "Make cover";return (
+              <div key={photo.id}><label>
                 <input
                   type="checkbox"
                   checked={photos.includes(photo.id)}
@@ -145,8 +148,8 @@ export function StaffApplicationEditor({
                   }}
                 />
                 {photo.originalFilename}
-              </label>
-            ))}
+              </label>{photos.includes(photo.id)&&<div className="owner-row-actions"><button type="button" className="button secondary" disabled={photos[0]===photo.id} onClick={()=>setPhotos(ids=>[photo.id,...ids.filter(id=>id!==photo.id)])}>{coverLabel}</button><button type="button" className="button secondary" disabled={photos.indexOf(photo.id)===0} onClick={()=>setPhotos(ids=>{const next=[...ids],index=next.indexOf(photo.id);[next[index-1],next[index]]=[next[index]!,next[index-1]!];return next;})}>Move earlier</button></div>}</div>
+            );})}
           <label>
             Add photos{" "}
             <input

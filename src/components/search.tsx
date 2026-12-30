@@ -1,3 +1,4 @@
+import { RegionSelect } from "@grandline/ui/location";
 import { normalizeSearch, type DirectorySearch } from "../lib/contracts";
 import { categories, groups } from "../lib/categories";
 export function Search({
@@ -29,6 +30,7 @@ export function Search({
           maxLength={120}
         />
       </label>
+      <RegionSelect initial={initial.region} />
       <label>
         Location
         <input

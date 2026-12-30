@@ -1,3 +1,4 @@
+import { regionOf } from "@grandline/ui/location";
 import type { Entry, Shop, DirectorySearch } from "./contracts";
 import { categories } from "./categories";
 export const sampleShops: Shop[] = categories.map(
@@ -33,6 +34,7 @@ export function sampleResults(search: DirectorySearch) {
         shop.services.some(
           (service) => service.category === search.category,
         )) &&
+      (!search.region || regionOf(shop.location) === search.region) &&
       (!search.location ||
         shop.location.toLowerCase().includes(search.location.toLowerCase())) &&
       (!search.q ||
