@@ -1,5 +1,6 @@
+import { StaffThumbnail } from "./staff-thumbnail";
 import { StaffBusinesses, StaffAudit } from "./staff-businesses";
-import { RecordHeader, RecordRefresh, RecordRow } from "@grandline/ui";
+import { RecordHeader, RecordRefresh } from "@grandline/ui";
 import { Link, useBlocker } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { providerStatuses, staffLabel } from "../lib/staff-search";
@@ -53,9 +54,19 @@ export function Workspace({ session }: { session: Session }) {
       {search.section === "overview" && (
         <StaffOverview session={session} product="services" />
       )}
-      {(search.section === "providers" || search.section === "listings") && <StaffQueue session={session} />}
-      {(search.section === "businesses" || search.section === "billing") && <StaffBusinesses session={session} product="services" billing={search.section === "billing"}/>}
-      {search.section === "audit" && <StaffAudit session={session} product="services"/>}
+      {(search.section === "providers" || search.section === "listings") && (
+        <StaffQueue session={session} />
+      )}
+      {(search.section === "businesses" || search.section === "billing") && (
+        <StaffBusinesses
+          session={session}
+          product="services"
+          billing={search.section === "billing"}
+        />
+      )}
+      {search.section === "audit" && (
+        <StaffAudit session={session} product="services" />
+      )}
       {(search.section === "requests" || search.section === "bookings") && (
         <StaffEnquiries session={session} product="services" />
       )}
@@ -80,7 +91,7 @@ function StaffQueue({ session }: { session: Session }) {
   const { search, update } = useStaffNavigation();
   const client = useQueryClient();
   const status =
-    providerStatuses.find((value) => value === search.status) ?? (search.businessId ? "all" : "pending");
+    providerStatuses.find((value) => value === search.status) ?? "all";
   const [editing, setEditing] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -108,7 +119,9 @@ function StaffQueue({ session }: { session: Session }) {
       session.scope,
       "services",
       status,
-      search.cursor, search.businessId, search.q,
+      search.cursor,
+      search.businessId,
+      search.q,
     ],
     queryFn: () =>
       businessRequest(
@@ -233,7 +246,7 @@ function StaffQueue({ session }: { session: Session }) {
             className="staff-toolbar"
             onSubmit={(event) => {
               event.preventDefault();
-              update({ q: draft || undefined });
+              update({ q: draft || undefined, cursor: undefined });
             }}
           >
             <label>
@@ -267,7 +280,11 @@ function StaffQueue({ session }: { session: Session }) {
             <button className="button secondary" type="submit">
               Search
             </button>
-            <RecordRefresh label="Refresh queue" disabled={queue.isFetching} onRefresh={() => void load()} />
+            <RecordRefresh
+              label="Refresh queue"
+              disabled={queue.isFetching}
+              onRefresh={() => void load()}
+            />
           </form>
           {queue.isPending && <p role="status">Loading providers…</p>}
           {queue.isError && (
@@ -287,18 +304,57 @@ function StaffQueue({ session }: { session: Session }) {
                     : "No providers in this queue."}
                 </p>
               )}
-              <ul className="grandline-record-list">
-                {items.map((application) => (
-                  <li key={application.id}>
-                    <Link to="/staff" search={{ ...search, record: application.id }}>
-                      <RecordRow
-                        title={String(application.payload["name"] || "Untitled provider")}
-                        status={staffLabel(application.status)}
+              <div className="staff-card-grid">
+                {items.map((application) => {
+                  const photo = application.media.find(
+                    (p) => p.status === "uploaded",
+                  );
+                  return (
+                    <article className="staff-record-card" key={application.id}>
+                      <StaffThumbnail
+                        session={session}
+                        name={String(
+                          application.payload["title"] ||
+                            application.payload["name"] ||
+                            "Listing",
+                        )}
+                        {...(photo
+                          ? {
+                              path: `/staff/services/applications/${application.id}/media/${photo.id}/read`,
+                            }
+                          : {})}
                       />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                      <div className="staff-card-content">
+                        <h2>
+                          {String(
+                            application.payload["title"] ||
+                              application.payload["name"] ||
+                              "Listing",
+                          )}
+                        </h2>
+                        <p className="staff-card-status">
+                          {staffLabel(application.status)}
+                        </p>
+                        <p>{String(application.payload["location"] || "")}</p>
+                        <div className="staff-card-actions">
+                          <a
+                            className="button"
+                            href={`/staff/listings/${application.id}`}
+                          >
+                            Manage listing
+                          </a>
+                          <a
+                            className="button secondary"
+                            href={`/staff/businesses/${application.businessId}`}
+                          >
+                            View business
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
               <div className="grandline-record-pages">
                 {search.cursor && (
                   <button
@@ -324,7 +380,15 @@ function StaffQueue({ session }: { session: Session }) {
       {search.record && (
         <>
           <RecordHeader
-            back={<Link to="/staff" aria-label="Back to providers" search={{ ...search, record: undefined }}>Back to providers</Link>}
+            back={
+              <Link
+                to="/staff"
+                aria-label="Back to providers"
+                search={{ ...search, record: undefined }}
+              >
+                Back to providers
+              </Link>
+            }
             refreshLabel="Refresh provider"
             disabled={busy || editing || detail.isFetching}
             onRefresh={() => void detail.refetch()}
@@ -370,7 +434,11 @@ function StaffQueue({ session }: { session: Session }) {
             <h2>{String(selected.payload["name"] || "Application details")}</h2>
             <span className="staff-status">
               {staffLabel(selected.status)}
-              {selected.publication?.published ? " · Published" : selected.status === "approved" ? " · Not published" : ""}
+              {selected.publication?.published
+                ? " · Published"
+                : selected.status === "approved"
+                  ? " · Not published"
+                  : ""}
             </span>
             <dl className="facts">
               {Object.entries(selected.payload)
@@ -382,11 +450,16 @@ function StaffQueue({ session }: { session: Session }) {
                     </dt>
                     <dd>
                       {Array.isArray(value)
-                        ? value.map((item) => {
-                            if (!item || typeof item !== "object") return item;
-                            const times = item.open ? item.opens + " – " + item.closes : "Closed";
-                            return item.day + " " + times;
-                          }).join(", ")
+                        ? value
+                            .map((item) => {
+                              if (!item || typeof item !== "object")
+                                return item;
+                              const times = item.open
+                                ? item.opens + " – " + item.closes
+                                : "Closed";
+                              return item.day + " " + times;
+                            })
+                            .join(", ")
                         : String(value ?? "Unspecified")}
                     </dd>
                   </div>
@@ -501,7 +574,8 @@ function StaffQueue({ session }: { session: Session }) {
               </label>
               <div className="application-actions grandline-record-decisions">
                 <p className="staff-muted">
-                  Approval does not publish a profile or confirm payment or availability.
+                  Approval does not publish a profile or confirm payment or
+                  availability.
                 </p>
                 {selected.status === "pending" &&
                   (

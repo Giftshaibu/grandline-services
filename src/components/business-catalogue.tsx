@@ -1,3 +1,4 @@
+import { categories } from "../lib/categories";
 import { useState } from "react";
 import { Button, CatalogueGrid, SectionHeading } from "@grandline/ui";
 import {
@@ -70,8 +71,40 @@ export function BusinessCatalogue({
               { label: "Business", value: business.name, icon: Store01Icon },
             ]}
           />
-          <Specifications groups={[{title:"Business information",items:[!!business.address&&["Address",business.address],["Country",business.country],business.delivery&&["Delivery",business.coverage||"Available"],!!business.serviceAreas.length&&["Service areas",business.serviceAreas.join(", ")]]},{title:"Opening hours",items:business.hours.map(row=>[row.day,row.hours])}]}/>
-          {business.website&&<p className="mt-4"><a href={business.website} target="_blank" rel="noopener noreferrer">Business website</a></p>}
+          <Specifications
+            groups={[
+              {
+                title: "Business information",
+                items: [
+                  !!business.address && ["Address", business.address],
+                  ["Country", business.country],
+                  business.delivery && [
+                    "Delivery",
+                    business.coverage || "Available",
+                  ],
+                  !!business.serviceAreas.length && [
+                    "Service areas",
+                    business.serviceAreas.join(", "),
+                  ],
+                ],
+              },
+              {
+                title: "Opening hours",
+                items: business.hours.map((row) => [row.day, row.hours]),
+              },
+            ]}
+          />
+          {business.website && (
+            <p className="mt-4">
+              <a
+                href={business.website}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Business website
+              </a>
+            </p>
+          )}
           {business.description && (
             <DetailSection title="About this business">
               <Description text={business.description} />
@@ -106,7 +139,7 @@ export function BusinessCatalogue({
             <option value="">All categories</option>
             {business?.catalogueCategories.map((value) => (
               <option value={value} key={value}>
-                {value}
+                {categories.find((row) => row[0] === value)?.[1] ?? value}
               </option>
             ))}
           </select>
@@ -123,7 +156,11 @@ export function BusinessCatalogue({
         </p>
       )}
       {!query.isPending && !query.isError && !items.length && (
-        <p>{q || category ? "No matching listings." : "No listings yet."}</p>
+        <p>
+          {q || category
+            ? "No matching listings."
+            : "This business has no catalogue items yet."}
+        </p>
       )}
       <CatalogueGrid>
         {items.map((entry) => (

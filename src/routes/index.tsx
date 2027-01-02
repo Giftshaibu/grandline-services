@@ -1,3 +1,4 @@
+import { CategoryCards } from "../components/category-cards";
 import { HomeItems } from "../components/home-items";
 import { loadHomeItems } from "../lib/home-items";
 import { HomeCatalogue } from "../components/home-catalogue";
@@ -10,7 +11,13 @@ import { MarketplaceHero } from "../components/marketplace-hero";
 import { Search } from "../components/search";
 import { categories, groups } from "../lib/categories";
 export const Route = createFileRoute("/")({
-  loader: async ({ context }) => { const [catalogue, items] = await Promise.all([loadHomeCatalogue(context.queryClient), loadHomeItems(context.queryClient)]); return {catalogue, items}; },
+  loader: async ({ context }) => {
+    const [catalogue, items] = await Promise.all([
+      loadHomeCatalogue(context.queryClient),
+      loadHomeItems(context.queryClient),
+    ]);
+    return { catalogue, items };
+  },
   component: Home,
 });
 function Home() {
@@ -29,9 +36,10 @@ function Home() {
       </MarketplaceHero>
       <section className="wrap section">
         <h2>What does your vehicle need?</h2>
-        <Search label="Search products & services"
+        <Search
+          label="Find businesses"
           onSearch={(search) => {
-            void navigate({ to: "/products", search });
+            void navigate({ to: "/businesses", search });
           }}
         />
         <SectionHeading
@@ -41,20 +49,15 @@ function Home() {
         {groups.map(([group, title]) => (
           <section key={group}>
             <h3>{title}</h3>
-            <div className="category-list">
-              {categories
+            <CategoryCards
+              items={categories
                 .filter((row) => row[3] === group)
-                .map(([slug, name]) => (
-                  <Link
-                    key={slug}
-                    className="category-link"
-                    to="/products"
-                    search={{ category: slug, type: group === "product" ? "product" : "service" }}
-                  >
-                    {name}
-                  </Link>
-                ))}
-            </div>
+                .map(([slug, label]) => ({
+                  slug,
+                  label,
+                  href: `/businesses?category=${slug}`,
+                }))}
+            />
           </section>
         ))}
       </section>
